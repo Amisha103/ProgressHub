@@ -71,6 +71,12 @@ createCustomTask(roadmapId, task) {
     }
   );
 },
+updateCustomTask(id, task) {
+  return request(`/steppie/scheduled-tasks/${id}/custom`, {
+    method: 'PUT',
+    body: JSON.stringify(task),
+  })
+},
 
 deleteScheduledTask(id) {
   return request(`/steppie/scheduled-tasks/${id}`, {

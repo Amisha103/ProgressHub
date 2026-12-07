@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import com.progresshub.task.UpdateDailyTaskStatusRequest;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @RestController
 @RequestMapping("/api/steppie/scheduled-tasks")
@@ -86,5 +88,32 @@ public class SteppieScheduledTaskController {
                 ).stream()
                 .map(SteppieScheduledTaskResponse::from)
                 .toList();
+    }
+
+    @PostMapping("/roadmaps/{roadmapId}/custom")
+    public SteppieScheduledTaskResponse createCustomTask(
+            Authentication authentication,
+            @PathVariable Long roadmapId,
+            @RequestBody CreateCustomSteppieTaskRequest request) {
+
+        return SteppieScheduledTaskResponse.from(
+                scheduledTaskService.createCustomTask(
+                        authentication.getName(),
+                        roadmapId,
+                        request
+                )
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteScheduledTask(
+            Authentication authentication,
+            @PathVariable Long id) {
+
+        scheduledTaskService.deleteScheduledTask(
+                authentication.getName(),
+                id
+        );
     }
 }

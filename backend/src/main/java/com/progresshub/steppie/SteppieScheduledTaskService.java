@@ -177,4 +177,56 @@ public class SteppieScheduledTaskService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
     }
+
+    @Transactional
+    public SteppieScheduledTask createCustomTask(
+            String userEmail,
+            Long roadmapId,
+            CreateCustomSteppieTaskRequest request) {
+
+        if (request == null
+                || request.title() == null
+                || request.title().isBlank()
+                || request.title().length() > 300
+                || request.description() == null
+                || request.description().isBlank()
+                || request.description().length() > 2000
+                || (request.estimatedMinutes() != null
+                && request.estimatedMinutes() < 1)
+                || request.scheduledDate() == null) {
+            throw new IllegalArgumentException("Invalid custom task details");
+        }
+
+        User user = getUser(userEmail);
+
+        SteppieRoadmap roadmap = roadmapRepository
+                .findByIdAndUserId(roadmapId, user.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Roadmap not found"));
+
+        SteppieScheduledTask task = new SteppieScheduledTask();
+        task.setRoadmap(roadmap);
+        task.setStep(null);
+        task.setUser(user);
+        task.setTitle(request.title().trim());
+        task.setDescription(request.description().trim());
+        task.setEstimatedMinutes(request.estimatedMinutes());
+        task.setScheduledDate(request.scheduledDate());
+
+        return scheduledTaskRepository.save(task);
+    }
+
+    @Transactional
+    public void deleteScheduledTask(String userEmail, Long taskId) {
+        User user = getUser(userEmail);
+
+        SteppieScheduledTask task = scheduledTaskRepository
+                .findByIdAndUserId(taskId, user.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Scheduled Steppie task not found"
+                        ));
+
+        scheduledTaskRepository.delete(task);
+    }
 }

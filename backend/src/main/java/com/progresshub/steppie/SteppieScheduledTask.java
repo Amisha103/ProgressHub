@@ -1,4 +1,3 @@
-
 package com.progresshub.steppie;
 
 import com.progresshub.task.DailyTaskStatus;
@@ -34,13 +33,23 @@ public class SteppieScheduledTask {
     @JoinColumn(name = "roadmap_id", nullable = false)
     private SteppieRoadmap roadmap;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "step_id", nullable = false)
+    // Null for custom scheduled tasks; generated tasks still reference a step.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "step_id")
     private SteppieStep step;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "title", length = 300)
+    private String title;
+
+    @Column(name = "description", length = 2000)
+    private String description;
+
+    @Column(name = "estimated_minutes")
+    private Integer estimatedMinutes;
 
     @Column(name = "scheduled_date", nullable = false)
     private LocalDate scheduledDate;

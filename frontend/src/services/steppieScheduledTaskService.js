@@ -61,6 +61,22 @@ const steppieScheduledTaskService = {
   getForRoadmap(roadmapId) {
   return request(`/steppie/scheduled-tasks/roadmaps/${roadmapId}`);
 },
+
+createCustomTask(roadmapId, task) {
+  return request(
+    `/steppie/scheduled-tasks/roadmaps/${roadmapId}/custom`,
+    {
+      method: 'POST',
+      body: JSON.stringify(task),
+    }
+  );
+},
+
+deleteScheduledTask(id) {
+  return request(`/steppie/scheduled-tasks/${id}`, {
+    method: 'DELETE',
+  });
+},
 };
 
 export default steppieScheduledTaskService;

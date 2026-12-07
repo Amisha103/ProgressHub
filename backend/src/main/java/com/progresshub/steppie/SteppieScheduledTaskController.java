@@ -116,4 +116,19 @@ public class SteppieScheduledTaskController {
                 id
         );
     }
+
+    @PutMapping("/{id}/custom")
+    public SteppieScheduledTaskResponse updateCustomTask(
+            Authentication authentication,
+            @PathVariable Long id,
+            @RequestBody UpdateCustomSteppieTaskRequest request) {
+
+        return SteppieScheduledTaskResponse.from(
+                scheduledTaskService.updateCustomTask(
+                        authentication.getName(),
+                        id,
+                        request
+                )
+        );
+    }
 }

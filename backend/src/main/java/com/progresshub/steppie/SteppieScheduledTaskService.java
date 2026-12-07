@@ -229,4 +229,45 @@ public class SteppieScheduledTaskService {
 
         scheduledTaskRepository.delete(task);
     }
+
+    @Transactional
+    public SteppieScheduledTask updateCustomTask(
+            String userEmail,
+            Long taskId,
+            UpdateCustomSteppieTaskRequest request) {
+
+        if (request == null
+                || request.title() == null
+                || request.title().isBlank()
+                || request.title().length() > 300
+                || request.description() == null
+                || request.description().isBlank()
+                || request.description().length() > 2000
+                || (request.estimatedMinutes() != null
+                && request.estimatedMinutes() < 1)
+                || request.scheduledDate() == null) {
+            throw new IllegalArgumentException("Invalid custom task details");
+        }
+
+        User user = getUser(userEmail);
+
+        SteppieScheduledTask task = scheduledTaskRepository
+                .findByIdAndUserId(taskId, user.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Scheduled Steppie task not found"));
+
+        // Generated roadmap steps must be edited in the roadmap editor.
+        if (task.getStep() != null) {
+            throw new IllegalArgumentException(
+                    "Only custom scheduled tasks can be edited here");
+        }
+
+        task.setTitle(request.title().trim());
+        task.setDescription(request.description().trim());
+        task.setEstimatedMinutes(request.estimatedMinutes());
+        task.setScheduledDate(request.scheduledDate());
+
+        return scheduledTaskRepository.save(task);
+    }
 }

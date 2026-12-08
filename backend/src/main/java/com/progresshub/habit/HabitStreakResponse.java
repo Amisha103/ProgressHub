@@ -1,9 +1,10 @@
-
 package com.progresshub.habit;
+
+import java.util.UUID;
 
 public class HabitStreakResponse {
 
-    private Long habitId;
+    private UUID habitId;
     private String habitName;
     private int currentStreak;
     private int longestStreak;
@@ -12,7 +13,7 @@ public class HabitStreakResponse {
     }
 
     public HabitStreakResponse(
-            Long habitId,
+            UUID habitId,
             String habitName,
             int currentStreak,
             int longestStreak
@@ -23,11 +24,11 @@ public class HabitStreakResponse {
         this.longestStreak = longestStreak;
     }
 
-    public Long getHabitId() {
+    public UUID getHabitId() {
         return habitId;
     }
 
-    public void setHabitId(Long habitId) {
+    public void setHabitId(UUID habitId) {
         this.habitId = habitId;
     }
 

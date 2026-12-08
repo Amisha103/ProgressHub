@@ -1,115 +1,96 @@
-
 package com.progresshub.habit;
 
 import com.progresshub.common.exception.ResourceNotFoundException;
-import com.progresshub.task.DailyTask;
-import com.progresshub.task.DailyTaskRepository;
 import com.progresshub.task.DailyTaskStatus;
+import com.progresshub.task.ScheduledTask;
+import com.progresshub.task.ScheduledTaskRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.List;
-import java.util.Set;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 public class HabitStreakService {
 
-    private static final ZoneId APP_ZONE =
-            ZoneId.of("Asia/Kolkata");
-
     private final HabitRepository habitRepository;
-    private final DailyTaskRepository dailyTaskRepository;
-    private final HabitScheduleRepository habitScheduleRepository;
+    private final ScheduledTaskRepository scheduledTaskRepository;
 
     public HabitStreakService(
             HabitRepository habitRepository,
-            DailyTaskRepository dailyTaskRepository,
-            HabitScheduleRepository habitScheduleRepository
-    ) {
+            ScheduledTaskRepository scheduledTaskRepository) {
         this.habitRepository = habitRepository;
-        this.dailyTaskRepository = dailyTaskRepository;
-        this.habitScheduleRepository = habitScheduleRepository;
+        this.scheduledTaskRepository = scheduledTaskRepository;
     }
 
     @Transactional(readOnly = true)
-    public HabitStreakResponse getStreak(Long userId, Long habitId) {
-
+    public HabitStreakResponse getStreak(UUID userId, UUID habitId) {
         Habit habit = habitRepository
                 .findByIdAndUserId(habitId, userId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Habit not found"));
 
-        List<DailyTask> tasks =
-                dailyTaskRepository
-                        .findByHabitIdAndTaskDateLessThanEqualOrderByTaskDateDesc(
-                                habitId,
-                                LocalDate.now(APP_ZONE)
-                        );
+        ZoneId zone = ZoneId.of("UTC");
+        LocalDate today = LocalDate.now(zone);
 
-        Set<DayOfWeek> scheduledDays =
-                habitScheduleRepository.findByHabitId(habitId)
-                        .stream()
-                        .map(HabitSchedule::getDayOfWeek)
-                        .collect(Collectors.toSet());
+        var tasks = scheduledTaskRepository
+                .findByHabitIdAndScheduledDateLessThanEqualOrderByScheduledDateDesc(
+                        habitId, today);
 
-        // No schedule entries means every day is expected.
-        if (scheduledDays.isEmpty()) {
-            scheduledDays = Set.of(
-                    DayOfWeek.MONDAY,
-                    DayOfWeek.TUESDAY,
-                    DayOfWeek.WEDNESDAY,
-                    DayOfWeek.THURSDAY,
-                    DayOfWeek.FRIDAY,
-                    DayOfWeek.SATURDAY,
-                    DayOfWeek.SUNDAY
-            );
+        Map<LocalDate, ScheduledTask> tasksByDate = tasks.stream()
+                .collect(Collectors.toMap(
+                        ScheduledTask::getScheduledDate,
+                        Function.identity(),
+                        (first, duplicate) -> first
+                ));
+
+        var recurrenceDays = habit.getRecurrenceDays();
+
+        // Empty recurrence_days means the habit is not scheduled to repeat.
+        if (recurrenceDays == null || recurrenceDays.length == 0) {
+            return new HabitStreakResponse(
+                    habit.getId(), habit.getTitle(), 0, 0);
         }
 
-        int currentStreak =
-                calculateCurrentStreak(tasks, scheduledDays);
+        var scheduledDays = Arrays.stream(recurrenceDays)
+                .map(DayOfWeek::of)
+                .collect(Collectors.toSet());
 
-        int longestStreak =
-                calculateLongestStreak(tasks, scheduledDays);
+        int currentStreak = calculateCurrentStreak(
+                tasksByDate, scheduledDays, today);
+
+        int longestStreak = calculateLongestStreak(
+                tasksByDate, scheduledDays);
 
         return new HabitStreakResponse(
                 habit.getId(),
-                habit.getName(),
+                habit.getTitle(),
                 currentStreak,
                 longestStreak
         );
     }
 
     private int calculateCurrentStreak(
-            List<DailyTask> tasks,
-            Set<DayOfWeek> scheduledDays
-    ) {
-        LocalDate today = LocalDate.now(APP_ZONE);
+            Map<LocalDate, ScheduledTask> tasksByDate,
+            java.util.Set<DayOfWeek> scheduledDays,
+            LocalDate today) {
 
-        if (tasks.isEmpty()) {
-            return 0;
-        }
+        ScheduledTask todayTask = tasksByDate.get(today);
 
-        var tasksByDate = tasks.stream()
-                .collect(Collectors.toMap(
-                        DailyTask::getTaskDate,
-                        task -> task
-                ));
-
-        DailyTask todayTask = tasksByDate.get(today);
-
-        // An explicitly skipped task today breaks the streak.
         if (todayTask != null
                 && todayTask.getStatus() == DailyTaskStatus.SKIPPED) {
             return 0;
         }
 
-        // Start today if completed; otherwise start from yesterday.
         LocalDate date = today;
 
+        // If today's scheduled task isn't completed yet, begin with yesterday.
         if (todayTask == null
                 || todayTask.getStatus() != DailyTaskStatus.COMPLETED) {
             date = today.minusDays(1);
@@ -117,15 +98,13 @@ public class HabitStreakService {
 
         int streak = 0;
 
-        // Count backward through scheduled days only.
-        while (!date.isBefore(tasks.get(tasks.size() - 1).getTaskDate())) {
-
+        while (true) {
             if (!scheduledDays.contains(date.getDayOfWeek())) {
                 date = date.minusDays(1);
                 continue;
             }
 
-            DailyTask task = tasksByDate.get(date);
+            ScheduledTask task = tasksByDate.get(date);
 
             if (task == null
                     || task.getStatus() != DailyTaskStatus.COMPLETED) {
@@ -140,26 +119,18 @@ public class HabitStreakService {
     }
 
     private int calculateLongestStreak(
-            List<DailyTask> tasks,
-            Set<DayOfWeek> scheduledDays
-    ) {
-        if (tasks.isEmpty()) {
+            Map<LocalDate, ScheduledTask> tasksByDate,
+            java.util.Set<DayOfWeek> scheduledDays) {
+
+        if (tasksByDate.isEmpty()) {
             return 0;
         }
 
-        var tasksByDate = tasks.stream()
-                .collect(Collectors.toMap(
-                        DailyTask::getTaskDate,
-                        task -> task
-                ));
-
-        LocalDate firstDate = tasks.stream()
-                .map(DailyTask::getTaskDate)
+        LocalDate firstDate = tasksByDate.keySet().stream()
                 .min(LocalDate::compareTo)
                 .orElseThrow();
 
-        LocalDate lastDate = tasks.stream()
-                .map(DailyTask::getTaskDate)
+        LocalDate lastDate = tasksByDate.keySet().stream()
                 .max(LocalDate::compareTo)
                 .orElseThrow();
 
@@ -170,19 +141,18 @@ public class HabitStreakService {
              !date.isAfter(lastDate);
              date = date.plusDays(1)) {
 
-            // Rest days do not break a streak.
+            // Unscheduled weekdays do not break a streak.
             if (!scheduledDays.contains(date.getDayOfWeek())) {
                 continue;
             }
 
-            DailyTask task = tasksByDate.get(date);
+            ScheduledTask task = tasksByDate.get(date);
 
             if (task != null
                     && task.getStatus() == DailyTaskStatus.COMPLETED) {
                 current++;
                 longest = Math.max(longest, current);
             } else {
-                // A missing or non-completed scheduled task breaks it.
                 current = 0;
             }
         }

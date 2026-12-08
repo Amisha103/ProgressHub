@@ -4,8 +4,10 @@ import com.progresshub.category.dto.CreateCategoryRequest;
 import com.progresshub.user.User;
 import com.progresshub.user.UserRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
-import com.progresshub.user.User;
+import java.util.UUID;
+
 @Service
 public class CategoryService {
 
@@ -24,21 +26,19 @@ public class CategoryService {
             String userEmail,
             CreateCategoryRequest request
     ) {
-
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() ->
                         new RuntimeException("User not found")
                 );
 
         Category category = new Category();
-
         category.setName(request.getName());
         category.setUser(user);
 
         return categoryRepository.save(category);
     }
-    public List<Category> getCategories(String userEmail) {
 
+    public List<Category> getCategories(String userEmail) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() ->
                         new RuntimeException("User not found")
@@ -49,10 +49,9 @@ public class CategoryService {
 
     public Category updateCategory(
             String userEmail,
-            Long categoryId,
+            UUID categoryId,
             CreateCategoryRequest request
     ) {
-
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() ->
                         new RuntimeException("User not found")
@@ -68,11 +67,11 @@ public class CategoryService {
 
         return categoryRepository.save(category);
     }
+
     public void deleteCategory(
             String userEmail,
-            Long categoryId
+            UUID categoryId
     ) {
-
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() ->
                         new RuntimeException("User not found")

@@ -1,15 +1,15 @@
-
 package com.progresshub.task;
 
-import org.springframework.security.core.Authentication;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/daily-tasks")
@@ -37,7 +37,7 @@ public class DailyTaskController {
     @PatchMapping("/{id}/status")
     public DailyTaskResponse updateStatus(
             Authentication authentication,
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody UpdateDailyTaskStatusRequest request) {
 
         DailyTask task = dailyTaskService.updateStatus(
@@ -55,9 +55,8 @@ public class DailyTaskController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate date) {
 
-        String userEmail = authentication.getName();
-
-        return dailyTaskService.getTaskHistory(userEmail, date)
+        return dailyTaskService.getTaskHistory(
+                        authentication.getName(), date)
                 .stream()
                 .map(DailyTaskResponse::from)
                 .toList();

@@ -5,7 +5,9 @@ import com.progresshub.category.dto.CreateCategoryRequest;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/categories")
@@ -22,7 +24,6 @@ public class CategoryController {
             Authentication authentication,
             @Valid @RequestBody CreateCategoryRequest request
     ) {
-
         String userEmail = authentication.getName();
 
         Category category = categoryService.createCategory(
@@ -37,11 +38,11 @@ public class CategoryController {
                 category.getUpdatedAt()
         );
     }
+
     @GetMapping
     public List<CategoryResponse> getCategories(
             Authentication authentication
     ) {
-
         String userEmail = authentication.getName();
 
         List<Category> categories =
@@ -60,10 +61,9 @@ public class CategoryController {
     @PutMapping("/{id}")
     public CategoryResponse updateCategory(
             Authentication authentication,
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody CreateCategoryRequest request
     ) {
-
         String userEmail = authentication.getName();
 
         Category category = categoryService.updateCategory(
@@ -83,9 +83,8 @@ public class CategoryController {
     @DeleteMapping("/{id}")
     public void deleteCategory(
             Authentication authentication,
-            @PathVariable Long id
+            @PathVariable UUID id
     ) {
-
         String userEmail = authentication.getName();
 
         categoryService.deleteCategory(

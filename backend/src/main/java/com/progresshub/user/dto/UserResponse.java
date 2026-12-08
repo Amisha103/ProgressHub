@@ -1,10 +1,11 @@
 package com.progresshub.user.dto;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 public class UserResponse {
 
-    private Long id;
+    private UUID id;
     private String name;
     private String email;
     private OffsetDateTime createdAt;
@@ -14,7 +15,7 @@ public class UserResponse {
     }
 
     public UserResponse(
-            Long id,
+            UUID id,
             String name,
             String email,
             OffsetDateTime createdAt,
@@ -27,7 +28,7 @@ public class UserResponse {
         this.updatedAt = updatedAt;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 

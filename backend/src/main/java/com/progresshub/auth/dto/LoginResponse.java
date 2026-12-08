@@ -1,9 +1,10 @@
-
 package com.progresshub.auth.dto;
+
+import java.util.UUID;
 
 public class LoginResponse {
 
-    private Long id;
+    private UUID id;
     private String name;
     private String email;
     private String token;
@@ -12,7 +13,7 @@ public class LoginResponse {
     }
 
     public LoginResponse(
-            Long id,
+            UUID id,
             String name,
             String email,
             String token
@@ -23,7 +24,7 @@ public class LoginResponse {
         this.token = token;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 

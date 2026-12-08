@@ -4,13 +4,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface HabitRepository extends JpaRepository<Habit, Long> {
+public interface HabitRepository extends JpaRepository<Habit, UUID> {
 
-    List<Habit> findByUserIdAndStatus(
-            Long userId,
-            HabitStatus status
-    );
+    List<Habit> findByUserIdAndArchivedAtIsNull(UUID userId);
 
-    Optional<Habit> findByIdAndUserId(Long id, Long userId);
+    Optional<Habit> findByIdAndUserId(UUID id, UUID userId);
+
+    List<Habit> findAllByUserId(UUID userId);
 }

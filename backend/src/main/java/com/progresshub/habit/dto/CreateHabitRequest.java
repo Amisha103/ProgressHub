@@ -1,20 +1,24 @@
-
 package com.progresshub.habit.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Set;
+import java.util.UUID;
 
 public class CreateHabitRequest {
 
     @NotBlank
     @Size(max = 150)
-    private String name;
+    private String title;
 
-    private Long categoryId;
+    private String description;
+
+    private UUID categoryId;
 
     @Size(max = 50)
     private String icon;
@@ -22,28 +26,44 @@ public class CreateHabitRequest {
     @Size(max = 50)
     private String color;
 
-    private LocalTime reminderTime;
+    private LocalDate startDate;
 
-    private LocalTime resetTime;
+    private LocalDate endDate;
+
+    private LocalTime startTime;
+
+    @Min(1)
+    private Integer durationMinutes;
+
+    @Min(0)
+    private Integer reminderMinutesBefore;
 
     private Set<DayOfWeek> scheduledDays;
 
     public CreateHabitRequest() {
     }
 
-    public String getName() {
-        return name;
+    public String getTitle() {
+        return title;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setTitle(String title) {
+        this.title = title;
     }
 
-    public Long getCategoryId() {
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public UUID getCategoryId() {
         return categoryId;
     }
 
-    public void setCategoryId(Long categoryId) {
+    public void setCategoryId(UUID categoryId) {
         this.categoryId = categoryId;
     }
 
@@ -63,20 +83,44 @@ public class CreateHabitRequest {
         this.color = color;
     }
 
-    public LocalTime getReminderTime() {
-        return reminderTime;
+    public LocalDate getStartDate() {
+        return startDate;
     }
 
-    public void setReminderTime(LocalTime reminderTime) {
-        this.reminderTime = reminderTime;
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
     }
 
-    public LocalTime getResetTime() {
-        return resetTime;
+    public LocalDate getEndDate() {
+        return endDate;
     }
 
-    public void setResetTime(LocalTime resetTime) {
-        this.resetTime = resetTime;
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
+
+    public LocalTime getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
+    }
+
+    public Integer getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public void setDurationMinutes(Integer durationMinutes) {
+        this.durationMinutes = durationMinutes;
+    }
+
+    public Integer getReminderMinutesBefore() {
+        return reminderMinutesBefore;
+    }
+
+    public void setReminderMinutesBefore(Integer reminderMinutesBefore) {
+        this.reminderMinutesBefore = reminderMinutesBefore;
     }
 
     public Set<DayOfWeek> getScheduledDays() {

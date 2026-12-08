@@ -1,4 +1,3 @@
-
 package com.progresshub.task;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -6,38 +5,63 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface DailyTaskRepository
-        extends JpaRepository<DailyTask, Long> {
+public interface DailyTaskRepository extends JpaRepository<DailyTask, UUID> {
 
-    List<DailyTask> findByHabitUserIdAndTaskDate(
-            Long userId,
-            LocalDate taskDate
+    List<DailyTask> findByUserIdAndScheduledDate(
+            UUID userId,
+            LocalDate scheduledDate
     );
 
-    Optional<DailyTask> findByIdAndHabitUserId(
-            Long id,
-            Long userId
+    Optional<DailyTask> findByIdAndUserId(
+            UUID id,
+            UUID userId
     );
 
-    Optional<DailyTask> findByHabitIdAndTaskDate(
-            Long habitId,
-            LocalDate taskDate
-    );
-    List<DailyTask> findByHabitIdAndTaskDateLessThanEqualOrderByTaskDateDesc(
-            Long habitId,
-            LocalDate taskDate
+    Optional<DailyTask> findByHabitIdAndScheduledDate(
+            UUID habitId,
+            LocalDate scheduledDate
     );
 
-    List<DailyTask> findByHabitUserIdAndTaskDateBetween(
-            Long userId,
+    List<DailyTask> findByHabitIdAndScheduledDateLessThanEqualOrderByScheduledDateDesc(
+            UUID habitId,
+            LocalDate scheduledDate
+    );
+
+    List<DailyTask> findByUserIdAndScheduledDateBetween(
+            UUID userId,
             LocalDate startDate,
             LocalDate endDate
     );
 
-    List<DailyTask> findByHabitUserIdAndTaskDateOrderByIdAsc(
-            Long userId,
-            LocalDate taskDate);
+    List<DailyTask> findByUserIdAndScheduledDateOrderByIdAsc(
+            UUID userId,
+            LocalDate scheduledDate
+    );
 
+    List<DailyTask> findByRoadmapId(
+            UUID roadmapId
+    );
 
+    List<DailyTask> findByRoadmapIdAndUserId(
+            UUID roadmapId,
+            UUID userId
+    );
+
+    List<DailyTask> findByRoadmapIdAndScheduledDateOrderByScheduledDateAsc(
+            UUID roadmapId,
+            LocalDate scheduledDate
+    );
+
+    boolean existsByRoadmapId(
+            UUID roadmapId
+    );
+
+    List<DailyTask> findByUserIdAndSourceTypeAndScheduledDateBetween(
+            UUID userId,
+            ScheduledTaskSourceType sourceType,
+            LocalDate startDate,
+            LocalDate endDate
+    );
 }

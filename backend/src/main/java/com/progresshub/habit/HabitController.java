@@ -1,8 +1,6 @@
-
 package com.progresshub.habit;
 
 import com.progresshub.habit.dto.CreateHabitRequest;
-import com.progresshub.user.User;
 import com.progresshub.user.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/habits")
@@ -32,10 +31,9 @@ public class HabitController {
 
     @GetMapping
     public List<HabitResponse> getHabits(Authentication authentication) {
+        UUID userId = getAuthenticatedUserId(authentication);
 
-        String userEmail = authentication.getName();
-
-        List<Habit> habits = habitService.getHabits(userEmail);
+        List<Habit> habits = habitService.getHabits(userId);
 
         return habits.stream()
                 .map(this::toHabitResponse)
@@ -45,13 +43,12 @@ public class HabitController {
     @PutMapping("/{id}")
     public HabitResponse updateHabit(
             Authentication authentication,
-            @PathVariable Long id,
-            @Valid @RequestBody CreateHabitRequest request) {
+            @PathVariable UUID id,
+            @Valid @RequestBody CreateHabitRequest request
+    ) {
+        UUID userId = getAuthenticatedUserId(authentication);
 
-        String userEmail = authentication.getName();
-
-        Habit habit = habitService.updateHabit(
-                userEmail, id, request);
+        Habit habit = habitService.updateHabit(userId, id, request);
 
         return toHabitResponse(habit);
     }
@@ -59,11 +56,11 @@ public class HabitController {
     @PostMapping
     public HabitResponse createHabit(
             Authentication authentication,
-            @Valid @RequestBody CreateHabitRequest request) {
+            @Valid @RequestBody CreateHabitRequest request
+    ) {
+        UUID userId = getAuthenticatedUserId(authentication);
 
-        String userEmail = authentication.getName();
-
-        Habit habit = habitService.createHabit(userEmail, request);
+        Habit habit = habitService.createHabit(userId, request);
 
         return toHabitResponse(habit);
     }
@@ -71,11 +68,11 @@ public class HabitController {
     @PatchMapping("/{id}/archive")
     public HabitResponse archiveHabit(
             Authentication authentication,
-            @PathVariable Long id) {
+            @PathVariable UUID id
+    ) {
+        UUID userId = getAuthenticatedUserId(authentication);
 
-        String userEmail = authentication.getName();
-
-        Habit habit = habitService.archiveHabit(userEmail, id);
+        Habit habit = habitService.archiveHabit(userId, id);
 
         return toHabitResponse(habit);
     }
@@ -83,18 +80,24 @@ public class HabitController {
     @GetMapping("/{id}/streak")
     public HabitStreakResponse getHabitStreak(
             Authentication authentication,
-            @PathVariable("id") Long habitId
+            @PathVariable("id") UUID habitId
     ) {
-        User user = userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "User not found"));
+        UUID userId = getAuthenticatedUserId(authentication);
 
-        return habitStreakService.getStreak(user.getId(), habitId);
+        return habitStreakService.getStreak(userId, habitId);
+    }
+
+    private UUID getAuthenticatedUserId(Authentication authentication) {
+        return userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ))
+                .getId();
     }
 
     private HabitResponse toHabitResponse(Habit habit) {
-
-        Long categoryId = habit.getCategory() != null
+        UUID categoryId = habit.getCategory() != null
                 ? habit.getCategory().getId()
                 : null;
 
@@ -102,17 +105,25 @@ public class HabitController {
                 ? habit.getCategory().getName()
                 : null;
 
+        Integer reminderMinutes = habit.getReminderMinutesBefore() != null
+                ? habit.getReminderMinutesBefore().intValue()
+                : null;
+
         return new HabitResponse(
                 habit.getId(),
                 categoryId,
                 categoryName,
-                habit.getName(),
+                habit.getTitle(),
+                habit.getDescription(),
                 habit.getIcon(),
                 habit.getColor(),
-                habit.getReminderTime(),
-                habit.getResetTime(),
-                habit.getScheduledDays(),
-                habit.getStatus(),
+                habit.getRecurrenceDays(),
+                habit.getStartDate(),
+                habit.getEndDate(),
+                habit.getStartTime(),
+                habit.getDurationMinutes(),
+                reminderMinutes,
+                habit.getArchivedAt(),
                 habit.getCreatedAt(),
                 habit.getUpdatedAt()
         );

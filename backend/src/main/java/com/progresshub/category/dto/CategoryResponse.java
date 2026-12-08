@@ -1,10 +1,11 @@
 package com.progresshub.category.dto;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 public class CategoryResponse {
 
-    private Long id;
+    private UUID id;
     private String name;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
@@ -13,7 +14,7 @@ public class CategoryResponse {
     }
 
     public CategoryResponse(
-            Long id,
+            UUID id,
             String name,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt
@@ -24,7 +25,7 @@ public class CategoryResponse {
         this.updatedAt = updatedAt;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 

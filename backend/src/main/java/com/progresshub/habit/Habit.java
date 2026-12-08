@@ -1,4 +1,3 @@
-
 package com.progresshub.habit;
 
 import com.progresshub.category.Category;
@@ -7,12 +6,13 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "habits")
@@ -22,19 +22,22 @@ import java.util.Set;
 public class Habit {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = true)
-    @JoinColumn(name = "category_id", nullable = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
     private Category category;
 
     @Column(nullable = false, length = 150)
-    private String name;
+    private String title;
+
+    @Column(columnDefinition = "text")
+    private String description;
 
     @Column(length = 50)
     private String icon;
@@ -42,25 +45,27 @@ public class Habit {
     @Column(length = 50)
     private String color;
 
-    @Column(name = "reminder_time")
-    private LocalTime reminderTime;
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "recurrence_days", columnDefinition = "smallint[]")
+    private Short[] recurrenceDays;
 
-    @Column(name = "reset_time")
-    private LocalTime resetTime;
+    @Column(name = "start_date", nullable = false)
+    private LocalDate startDate;
 
-    // Weekly schedule
-    @ElementCollection
-    @CollectionTable(
-            name = "habit_days",
-            joinColumns = @JoinColumn(name = "habit_id")
-    )
-    @Enumerated(EnumType.STRING)
-    @Column(name = "day_of_week", nullable = false, length = 10)
-    private Set<DayOfWeek> scheduledDays = new HashSet<>();
+    @Column(name = "end_date")
+    private LocalDate endDate;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private HabitStatus status;
+    @Column(name = "start_time")
+    private LocalTime startTime;
+
+    @Column(name = "duration_minutes")
+    private Integer durationMinutes;
+
+    @Column(name = "reminder_minutes_before")
+    private Short reminderMinutesBefore;
+
+    @Column(name = "archived_at")
+    private OffsetDateTime archivedAt;
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
@@ -68,14 +73,19 @@ public class Habit {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
+    @Version
+    private Integer version;
+
     @PrePersist
     protected void onCreate() {
         OffsetDateTime now = OffsetDateTime.now();
-        createdAt = now;
-        updatedAt = now;
 
-        if (status == null) {
-            status = HabitStatus.ACTIVE;
+        if (createdAt == null) {
+            createdAt = now;
+        }
+
+        if (updatedAt == null) {
+            updatedAt = now;
         }
     }
 

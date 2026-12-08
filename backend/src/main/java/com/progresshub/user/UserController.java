@@ -1,12 +1,11 @@
 package com.progresshub.user;
 
 import com.progresshub.user.dto.RegisterRequest;
+import com.progresshub.user.dto.UpdateProfileRequest;
 import com.progresshub.user.dto.UserResponse;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
-import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
-import com.progresshub.user.dto.UpdateProfileRequest;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
@@ -19,8 +18,9 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public UserResponse register(@Valid @RequestBody RegisterRequest request) {
-
+    public UserResponse register(
+            @Valid @RequestBody RegisterRequest request
+    ) {
         User user = userService.register(request);
 
         return new UserResponse(
@@ -42,7 +42,6 @@ public class UserController {
             Authentication authentication,
             @Valid @RequestBody UpdateProfileRequest request
     ) {
-
         String email = authentication.getName();
 
         User user = userService.updateProfile(email, request);

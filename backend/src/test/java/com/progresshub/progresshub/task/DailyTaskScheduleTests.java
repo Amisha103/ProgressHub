@@ -2,8 +2,6 @@
 package com.progresshub.task;
 
 import com.progresshub.habit.Habit;
-import com.progresshub.habit.HabitSchedule;
-import com.progresshub.habit.HabitScheduleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -7,4 +7,5 @@ public record CreateCustomSteppieTaskRequest(
         String description,
         Integer estimatedMinutes,
         LocalDate scheduledDate
-) {}
+) {
+}

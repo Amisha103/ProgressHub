@@ -1,4 +1,3 @@
-
 package com.progresshub.security;
 
 import io.jsonwebtoken.Claims;
@@ -10,6 +9,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.UUID;
 
 @Service
 public class JwtService {
@@ -35,12 +35,12 @@ public class JwtService {
         this.accessTokenExpirationMs = accessTokenExpirationMs;
     }
 
-    public String generateToken(Long userId, String email) {
+    public String generateToken(UUID userId, String email) {
         Date now = new Date();
 
         return Jwts.builder()
                 .subject(email)
-                .claim("userId", userId)
+                .claim("userId", userId.toString())
                 .issuedAt(now)
                 .expiration(
                         new Date(now.getTime() + accessTokenExpirationMs)
@@ -61,11 +61,9 @@ public class JwtService {
         return extractAllClaims(token).getSubject();
     }
 
-    public Long extractUserId(String token) {
-        Number userId = extractAllClaims(token)
-                .get("userId", Number.class);
-
-        return userId.longValue();
+    public UUID extractUserId(String token) {
+        String userId = extractAllClaims(token).get("userId", String.class);
+        return UUID.fromString(userId);
     }
 
     public boolean isTokenValid(String token) {

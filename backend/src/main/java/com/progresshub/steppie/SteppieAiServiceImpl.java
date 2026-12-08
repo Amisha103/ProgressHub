@@ -1,4 +1,3 @@
-
 package com.progresshub.steppie;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -8,6 +7,7 @@ import com.google.genai.types.GenerateContentConfig;
 import com.google.genai.types.GenerateContentResponse;
 import com.google.genai.types.Schema;
 import com.google.genai.types.Type;
+import com.progresshub.roadmap.RoadmapStepData;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -23,26 +23,22 @@ public class SteppieAiServiceImpl implements SteppieAiService {
 
     public SteppieAiServiceImpl(
             @Value("${gemini.api-key:}") String apiKey,
-            ObjectMapper objectMapper) {
-
+            ObjectMapper objectMapper
+    ) {
         this.apiKey = apiKey;
         this.objectMapper = objectMapper;
     }
 
     @Override
-    public List<SteppieStep> generateRoadmap(String goal) {
-
+    public List<RoadmapStepData> generateRoadmap(String goal) {
         if (apiKey.isBlank()) {
-            throw new IllegalStateException(
-                    "Gemini API key is missing"
-            );
+            throw new IllegalStateException("Gemini API key is missing");
         }
 
         Client client = Client.builder()
                 .apiKey(apiKey)
                 .build();
 
-        // Shorter prompt for faster generation
         String prompt = """
                 You are Steppie, a friendly and practical learning planner.
 
@@ -98,67 +94,46 @@ public class SteppieAiServiceImpl implements SteppieAiService {
                 .items(stepSchema)
                 .build();
 
-        GenerateContentConfig config =
-                GenerateContentConfig.builder()
-                        .responseMimeType("application/json")
-                        .responseSchema(responseSchema)
-                        .build();
+        GenerateContentConfig config = GenerateContentConfig.builder()
+                .responseMimeType("application/json")
+                .responseSchema(responseSchema)
+                .build();
 
-        // Measure Gemini response time
         long startTime = System.currentTimeMillis();
 
-        GenerateContentResponse response =
-                client.models.generateContent(
-                        "gemini-3.8-flash",
-                        prompt,
-                        config
-                );
+        GenerateContentResponse response = client.models.generateContent(
+                "gemini-3.8-flash",
+                prompt,
+                config
+        );
 
-        long endTime = System.currentTimeMillis();
+        long elapsedTime = System.currentTimeMillis() - startTime;
 
         System.out.println(
-                "STEPPie AI generation took: "
-                        + (endTime - startTime) / 1000.0
+                "Steppie AI generation took: "
+                        + elapsedTime / 1000.0
                         + " seconds"
         );
 
         try {
-            JsonNode stepsJson =
-                    objectMapper.readTree(response.text());
+            JsonNode stepsJson = objectMapper.readTree(response.text());
 
-            if (!stepsJson.isArray() || stepsJson.size() == 0) {
+            if (!stepsJson.isArray() || stepsJson.isEmpty()) {
                 throw new IllegalStateException(
                         "Gemini returned an empty roadmap"
                 );
             }
 
-            List<SteppieStep> steps = new ArrayList<>();
+            List<RoadmapStepData> steps = new ArrayList<>();
 
             for (JsonNode item : stepsJson) {
-
-                SteppieStep step = new SteppieStep();
-
-                step.setWeekNumber(
-                        item.get("weekNumber").asInt()
-                );
-
-                step.setStepOrder(
-                        item.get("stepOrder").asInt()
-                );
-
-                step.setTitle(
-                        item.get("title").asText()
-                );
-
-                step.setDescription(
-                        item.get("description").asText()
-                );
-
-                step.setEstimatedMinutes(
+                steps.add(new RoadmapStepData(
+                        item.get("weekNumber").shortValue(),
+                        item.get("stepOrder").asInt(),
+                        item.get("title").asText(),
+                        item.get("description").asText(),
                         item.get("estimatedMinutes").asInt()
-                );
-
-                steps.add(step);
+                ));
             }
 
             return steps;

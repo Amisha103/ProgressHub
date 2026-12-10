@@ -5,13 +5,16 @@ import './App.css'
 
 import ProtectedRoute from './components/common/ProtectedRoute'
 import PublicRoute from './components/common/PublicRoute'
-import Register from './pages/Register'
+import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
+import Register from './pages/Register'
+import MainLayout from './layouts/MainLayout'
+import Habits from './pages/Habits'
 
 function PlaceholderPage({ title }) {
   return (
-    <div className="app">
-      <h1>{title}</h1>
+    <div className="page-placeholder">
+      <h2>{title}</h2>
       <p>We're building something great. Stay tuned!</p>
     </div>
   )
@@ -24,39 +27,72 @@ function App() {
         {/* Public routes */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<Login />} />
-     <Route path="/register" element={<Register />} />
+          <Route path="/register" element={<Register />} />
         </Route>
 
         {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
           <Route
-            path="/dashboard"
-            element={<PlaceholderPage title="Dashboard" />}
+            path="/"
+            element={<Navigate to="/dashboard" replace />}
           />
-          <Route
-            path="/habits"
-            element={<PlaceholderPage title="My Habits" />}
-          />
+
+   <Route
+  path="/dashboard"
+  element={
+    <MainLayout>
+      <Dashboard />
+    </MainLayout>
+  }
+/>
+
+<Route
+  path="/habits"
+  element={
+    <MainLayout>
+      <Habits />
+    </MainLayout>
+  }
+/>
+
           <Route
             path="/steppie"
-            element={<PlaceholderPage title="Steppie AI" />}
+            element={
+              <MainLayout>
+                <PlaceholderPage title="Steppie" />
+              </MainLayout>
+            }
           />
+
           <Route
             path="/history"
-            element={<PlaceholderPage title="Task History" />}
+            element={
+              <MainLayout>
+                <PlaceholderPage title="Task History" />
+              </MainLayout>
+            }
           />
+
           <Route
             path="/analytics"
-            element={<PlaceholderPage title="Analytics" />}
+            element={
+              <MainLayout>
+                <PlaceholderPage title="Analytics" />
+              </MainLayout>
+            }
           />
+
           <Route
             path="/settings"
-            element={<PlaceholderPage title="Settings" />}
+            element={
+              <MainLayout>
+                <PlaceholderPage title="Settings" />
+              </MainLayout>
+            }
           />
         </Route>
 
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )

@@ -10,6 +10,8 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import MainLayout from './layouts/MainLayout'
 import Habits from './pages/Habits'
+import Steppie from './pages/Steppie'
+import History from './pages/History'
 
 function PlaceholderPage({ title }) {
   return (
@@ -64,14 +66,14 @@ function App() {
             }
           />
 
-          <Route
-            path="/history"
-            element={
-              <MainLayout>
-                <PlaceholderPage title="Task History" />
-              </MainLayout>
-            }
-          />
+<Route
+  path="/history"
+  element={
+    <MainLayout>
+      <History />
+    </MainLayout>
+  }
+/>
 
           <Route
             path="/analytics"
@@ -91,6 +93,14 @@ function App() {
             }
           />
         </Route>
+        <Route
+  path="/steppie"
+  element={
+    <MainLayout>
+      <Steppie />
+    </MainLayout>
+  }
+/>
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

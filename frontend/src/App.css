@@ -875,3 +875,1064 @@
     display: none;
   }
 }
+
+
+/* =================================
+   MY HABITS PAGE
+================================= */
+
+.habits-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.habits-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.habits-page-header h2 {
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.habits-page-header p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.create-habit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-size: 13px;
+  font-weight: 650;
+  transition: background 0.2s ease;
+}
+
+.create-habit-button:hover {
+  background: var(--accent-hover);
+}
+
+.habits-summary {
+  margin-bottom: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Habit grid */
+
+.habits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Habit card */
+
+.habit-card {
+  position: relative;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.habit-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.habit-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.habit-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  font-size: 24px;
+}
+
+.habit-menu-wrapper {
+  position: relative;
+}
+
+.habit-menu-button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.habit-menu-button:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.habit-menu {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  z-index: 10;
+  width: 125px;
+  padding: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow);
+}
+
+.habit-menu button {
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: left;
+}
+
+.habit-menu button:hover {
+  background: var(--bg-tertiary);
+}
+
+.habit-title {
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.habit-category {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.habit-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 25px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border-color);
+}
+
+.habit-streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.habit-streak svg {
+  color: #f97316;
+}
+
+.habit-check-button {
+  min-width: 66px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.habit-check-button.completed {
+  border-color: var(--success);
+  background: var(--success);
+  color: white;
+}
+
+/* Habit form modal */
+
+.habit-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.habit-form-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  background: var(--bg-secondary);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+}
+
+.habit-form-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.habit-form-header h2 {
+  margin-bottom: 7px;
+  color: var(--text-primary);
+  font-size: 21px;
+}
+
+.habit-form-header p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.habit-form-close {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.habit-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.habit-form-field label {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.habit-form-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  outline: none;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.habit-form-field input:focus {
+  border-color: var(--accent);
+}
+
+.habit-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.habit-form-field input[type="color"] {
+  padding: 5px;
+  cursor: pointer;
+}
+
+.habit-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.habit-cancel-button,
+.habit-save-button {
+  min-height: 42px;
+  padding: 0 17px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.habit-cancel-button {
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+}
+
+.habit-save-button {
+  border: none;
+  background: var(--accent);
+  color: white;
+}
+
+.habit-save-button:hover {
+  background: var(--accent-hover);
+}
+
+/* Habits responsive */
+
+@media (max-width: 1100px) {
+  .habits-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .habits-page-header {
+    align-items: flex-start;
+  }
+
+  .habits-page-header h2 {
+    font-size: 22px;
+  }
+
+  .create-habit-button {
+    padding: 10px;
+  }
+
+  .create-habit-button span {
+    display: none;
+  }
+
+  .habits-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .habit-form-card {
+    padding: 22px;
+  }
+}
+
+
+/* =================================
+   STEPPIE PAGE
+================================= */
+
+.steppie-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.steppie-welcome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--accent-light);
+}
+
+.steppie-welcome-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: white;
+}
+
+.steppie-welcome h2 {
+  margin-bottom: 6px;
+  color: var(--text-primary);
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.steppie-welcome p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.steppie-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.steppie-page-header h2 {
+  margin-bottom: 7px;
+  color: var(--text-primary);
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.steppie-page-header p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.create-roadmap-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.create-roadmap-button:hover {
+  background: var(--accent-hover);
+}
+
+.steppie-summary {
+  margin-bottom: 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.steppie-summary div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.steppie-summary svg {
+  color: var(--accent);
+}
+
+.roadmaps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Roadmap card */
+
+.roadmap-card {
+  padding: 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 15px;
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow);
+}
+
+.roadmap-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.roadmap-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.roadmap-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--bg-tertiary);
+  font-size: 24px;
+}
+
+.roadmap-heading h3 {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.roadmap-heading p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.roadmap-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.roadmap-icon-button {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.roadmap-icon-button:hover {
+  color: var(--accent);
+}
+
+.roadmap-delete-button:hover {
+  color: var(--danger);
+}
+
+.roadmap-progress-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  margin-bottom: 9px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.roadmap-progress-info strong {
+  color: var(--accent);
+}
+
+.roadmap-progress-track {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--bg-tertiary);
+}
+
+.roadmap-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.roadmap-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-color);
+}
+
+.roadmap-step {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: left;
+  transition: background 0.2s ease;
+}
+
+.roadmap-step:hover {
+  background: var(--bg-tertiary);
+}
+
+.roadmap-step svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.roadmap-step.step-completed {
+  color: var(--text-muted);
+}
+
+.roadmap-step.step-completed svg {
+  color: var(--success);
+}
+
+.roadmap-step.step-completed span {
+  text-decoration: line-through;
+}
+
+.roadmap-empty {
+  padding: 15px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Roadmap empty state */
+
+.steppie-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 55px 20px;
+  border: 1px dashed var(--border-color);
+  border-radius: 15px;
+  background: var(--bg-secondary);
+  text-align: center;
+}
+
+.steppie-empty svg {
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+
+.steppie-empty h3 {
+  margin-bottom: 7px;
+  color: var(--text-primary);
+  font-size: 17px;
+}
+
+.steppie-empty p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Roadmap form */
+
+.roadmap-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.roadmap-form-card {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 27px;
+  border: 1px solid var(--border-color);
+  border-radius: 17px;
+  background: var(--bg-secondary);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.18);
+}
+
+.roadmap-form-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.roadmap-form-header h2 {
+  margin-bottom: 7px;
+  color: var(--text-primary);
+  font-size: 21px;
+}
+
+.roadmap-form-header p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.roadmap-form-close {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.roadmap-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.roadmap-form-field label,
+.roadmap-steps-heading label {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.roadmap-form-field input,
+.roadmap-form-field textarea,
+.roadmap-form-step input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  outline: none;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.roadmap-form-field textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.roadmap-form-field input:focus,
+.roadmap-form-field textarea:focus,
+.roadmap-form-step input:focus {
+  border-color: var(--accent);
+}
+
+.roadmap-steps-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.roadmap-add-step {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 7px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.roadmap-form-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roadmap-form-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.roadmap-form-step > span {
+  min-width: 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.roadmap-form-step input {
+  min-width: 0;
+  height: 42px;
+}
+
+.roadmap-form-step button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--danger);
+}
+
+.roadmap-form-step button:hover {
+  background: var(--bg-tertiary);
+}
+
+.roadmap-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.roadmap-cancel-button,
+.roadmap-save-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.roadmap-cancel-button {
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+}
+
+.roadmap-save-button {
+  border: none;
+  background: var(--accent);
+  color: white;
+}
+
+.roadmap-save-button:hover {
+  background: var(--accent-hover);
+}
+
+/* Responsive */
+
+@media (max-width: 580px) {
+  .steppie-welcome {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .steppie-welcome h2 {
+    font-size: 18px;
+  }
+
+  .steppie-page-header {
+    align-items: flex-start;
+  }
+
+  .steppie-page-header h2 {
+    font-size: 20px;
+  }
+
+  .create-roadmap-button {
+    padding: 10px;
+  }
+
+  .create-roadmap-button span {
+    display: none;
+  }
+
+  .roadmap-card {
+    padding: 17px;
+  }
+
+  .roadmap-form-card {
+    padding: 21px;
+  }
+}
+
+
+/* =================================
+   HISTORY PAGE
+================================= */
+
+.history-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.history-page-header {
+  margin-bottom: 25px;
+}
+
+.history-page-header h2 {
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.history-page-header p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* Filters */
+
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.history-filters button {
+  padding: 9px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.history-filters button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.history-filters button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+/* History task cards */
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history-task-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow);
+}
+
+.history-task-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.history-task-card:has(.history-status.completed) .history-task-icon {
+  background: rgba(22, 163, 74, 0.1);
+  color: var(--success);
+}
+
+.history-task-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-task-details h3 {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.history-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.history-task-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.history-status {
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.history-status.completed {
+  background: rgba(22, 163, 74, 0.1);
+  color: var(--success);
+}
+
+.history-status.missed {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+/* Empty state */
+
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 55px 20px;
+  border: 1px dashed var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  text-align: center;
+}
+
+.history-empty svg {
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+
+.history-empty h3 {
+  margin-bottom: 7px;
+  color: var(--text-primary);
+  font-size: 17px;
+}
+
+.history-empty p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 580px) {
+  .history-page-header h2 {
+    font-size: 22px;
+  }
+
+  .history-task-card {
+    align-items: flex-start;
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .history-task-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .history-status {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+}

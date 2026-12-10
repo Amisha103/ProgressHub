@@ -1,186 +1,161 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import authService from '../services/authService'
-import Button from '../components/ui/Button'
+import { Eye, EyeOff, LockKeyhole, Mail, User } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
-export default function Register() {
+function Register() {
   const navigate = useNavigate()
+  const { register } = useAuth()
 
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [rememberMe, setRememberMe] = useState(false)
-  const [error, setError] = useState('')
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    rememberMe: false,
+  })
+
+  const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  async function handleSubmit(event) {
+  const handleChange = (event) => {
+    const { name, value, checked, type } = event.target
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: type === 'checkbox' ? checked : value,
+    }))
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
-
-    if (name.trim().length === 0) {
-      setError('Please enter your name.')
-      return
-    }
-
-    if (password.length < 8 || password.length > 72) {
-      setError('Password must be between 8 and 72 characters.')
-      return
-    }
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.')
-      return
-    }
+    setLoading(true)
 
     try {
-      setLoading(true)
-      await authService.register(name, email, password, rememberMe)
-      navigate('/', { replace: true })
+      await register(formData)
+      navigate('/dashboard', { replace: true })
     } catch (err) {
-      setError(err.message || 'Registration failed. Please try again.')
+      setError(
+        err.response?.data?.message ||
+        'Unable to create your account. Please try again.'
+      )
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-2xl text-white">
-            ✓
-          </div>
-
-          <h1 className="text-3xl font-bold text-slate-900">
-            Create account
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Start building better habits with ProgressHub.
-          </p>
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <div className="auth-logo">P</div>
+          <span>ProgressHub</span>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label
-              htmlFor="name"
-              className="mb-1 block text-sm font-medium text-slate-700"
-            >
-              Full name
-            </label>
+        <div className="auth-heading">
+          <h1>Create your account</h1>
+          <p>Start building better habits, one day at a time.</p>
+        </div>
 
-            <input
-              id="name"
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={100}
-              autoComplete="name"
-              required
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              placeholder="Your name"
-            />
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div className="auth-field">
+            <label htmlFor="name">Full name</label>
+
+            <div className="auth-input-wrapper">
+              <User size={19} />
+              <input
+                id="name"
+                name="name"
+                type="text"
+                placeholder="Your name"
+                value={formData.name}
+                onChange={handleChange}
+                autoComplete="name"
+                required
+              />
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="email"
-              className="mb-1 block text-sm font-medium text-slate-700"
-            >
-              Email address
-            </label>
+          <div className="auth-field">
+            <label htmlFor="email">Email address</label>
 
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              maxLength={255}
-              autoComplete="email"
-              required
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              placeholder="you@example.com"
-            />
+            <div className="auth-input-wrapper">
+              <Mail size={19} />
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                value={formData.email}
+                onChange={handleChange}
+                autoComplete="email"
+                required
+              />
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-1 block text-sm font-medium text-slate-700"
-            >
-              Password
-            </label>
+          <div className="auth-field">
+            <label htmlFor="password">Password</label>
 
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              minLength={8}
-              maxLength={72}
-              autoComplete="new-password"
-              required
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              placeholder="At least 8 characters"
-            />
+            <div className="auth-input-wrapper">
+              <LockKeyhole size={19} />
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Create a password"
+                value={formData.password}
+                onChange={handleChange}
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="confirmPassword"
-              className="mb-1 block text-sm font-medium text-slate-700"
-            >
-              Confirm password
-            </label>
-
-            <input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              autoComplete="new-password"
-              required
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              placeholder="Enter your password again"
-            />
-          </div>
-
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+          <label className="remember-me">
             <input
               type="checkbox"
-              checked={rememberMe}
-              onChange={(event) => setRememberMe(event.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+              name="rememberMe"
+              checked={formData.rememberMe}
+              onChange={handleChange}
             />
-            <span>Remember me for 90 days</span>
+            <span>Keep me signed in</span>
           </label>
 
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
-            >
-              {error}
-            </p>
-          )}
-
-          <Button type="submit" disabled={loading}>
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
             {loading ? 'Creating account...' : 'Create account'}
-          </Button>
+          </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="auth-footer">
           Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-indigo-600 hover:text-indigo-700"
-          >
-            Log in
-          </Link>
+          <Link to="/login">Sign in</Link>
         </p>
       </div>
-    </main>
+    </div>
   )
 }
+
+export default Register

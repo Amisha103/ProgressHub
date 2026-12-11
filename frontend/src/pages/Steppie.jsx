@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 
 import steppieService from '../services/steppieService'
-
+import '../styles/steppie.css'
 function Steppie() {
   const [goal, setGoal] = useState('')
   const [roadmaps, setRoadmaps] = useState([])

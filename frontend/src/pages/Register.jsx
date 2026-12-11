@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, LockKeyhole, Mail, User } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import '../styles/auth.css'
 
 function Register() {
   const navigate = useNavigate()

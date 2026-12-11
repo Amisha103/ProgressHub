@@ -5,6 +5,7 @@ import TaskSection from '../components/dashboard/TaskSection'
 import ProgressCard from '../components/dashboard/ProgressCard'
 import dailyTaskService from '../services/dailyTaskService'
 import habitService from '../services/habitService'
+import '../styles/dashboard.css'
 
 function getLocalDateString(date = new Date()) {
   const year = date.getFullYear()

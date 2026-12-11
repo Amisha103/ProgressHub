@@ -6,6 +6,7 @@ import HabitCard from '../components/habits/HabitCard'
 import HabitForm from '../components/habits/HabitForm'
 import habitService from '../services/habitService'
 import categoryService from '../services/categoryService'
+import '../styles/habits.css'
 
 function Habits() {
   const [habits, setHabits] = useState([])

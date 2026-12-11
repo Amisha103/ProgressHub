@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { User, Bell, Palette, Shield } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
-
+import '../styles/settings.css'
 function Settings() {
   const { user } = useAuth()
   const { theme, setTheme } = useTheme()

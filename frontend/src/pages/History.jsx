@@ -1,7 +1,7 @@
 
 import { useState } from 'react'
 import { CalendarDays, CheckCircle2, Clock } from 'lucide-react'
-
+import '../styles/history.css'
 function History() {
   const [selectedFilter, setSelectedFilter] = useState('all')
 

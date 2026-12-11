@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Flame,
 } from 'lucide-react'
+import '../styles/analytics.css'
 
 function Analytics() {
   const [period, setPeriod] = useState('week')

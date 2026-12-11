@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import Sidebar from '../components/common/Sidebar'
 import Header from '../components/common/Header'
-
+import '../styles/layout.css'
 function MainLayout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 

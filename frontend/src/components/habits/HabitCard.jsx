@@ -1,19 +1,25 @@
 
 import { useState } from 'react'
-import { Check, Flame, MoreVertical } from 'lucide-react'
+import { Flame, MoreVertical } from 'lucide-react'
 
-function HabitCard({ habit, onToggle, onEdit, onDelete }) {
-  const [completed, setCompleted] = useState(habit.completed)
+const weekdays = [
+  { value: 1, label: 'Mon' },
+  { value: 2, label: 'Tue' },
+  { value: 3, label: 'Wed' },
+  { value: 4, label: 'Thu' },
+  { value: 5, label: 'Fri' },
+  { value: 6, label: 'Sat' },
+  { value: 7, label: 'Sun' },
+]
+
+function HabitCard({ habit, onEdit, onDelete }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
-  const handleToggle = () => {
-    const updatedStatus = !completed
-    setCompleted(updatedStatus)
+  const scheduledDays = habit.recurrenceDays || []
 
-    if (onToggle) {
-      onToggle(habit.id, updatedStatus)
-    }
-  }
+  const selectedDays = weekdays.filter((day) =>
+    scheduledDays.includes(day.value)
+  )
 
   return (
     <article className="habit-card">
@@ -36,43 +42,65 @@ function HabitCard({ habit, onToggle, onEdit, onDelete }) {
 
           {menuOpen && (
             <div className="habit-menu">
-              <button onClick={() => {
-                setMenuOpen(false)
-                onEdit?.(habit)
-              }}>
+              <button
+                onClick={() => {
+                  setMenuOpen(false)
+                  onEdit?.(habit)
+                }}
+              >
                 Edit
               </button>
 
-              <button onClick={() => {
-                setMenuOpen(false)
-                onDelete?.(habit.id)
-              }}>
-                Delete
+              <button
+                onClick={() => {
+                  setMenuOpen(false)
+                  onDelete?.(habit.id)
+                }}
+              >
+                Archive
               </button>
             </div>
           )}
         </div>
       </div>
 
-      <h3 className="habit-title">{habit.name}</h3>
+      <h3 className="habit-title">{habit.title}</h3>
 
       <p className="habit-category">
-        {habit.category || 'Uncategorized'}
+        {habit.categoryName || 'Uncategorized'}
       </p>
+
+      <div className="habit-schedule">
+        <span className="habit-schedule-label">Repeats on</span>
+
+        <div className="habit-schedule-days">
+          {selectedDays.length === 7 ? (
+            <span className="habit-everyday-label">Every day</span>
+          ) : selectedDays.length > 0 ? (
+            selectedDays.map((day) => (
+              <span className="habit-day-chip" key={day.value}>
+                {day.label}
+              </span>
+            ))
+          ) : (
+            <span className="habit-no-days">
+              No days scheduled
+            </span>
+          )}
+        </div>
+      </div>
 
       <div className="habit-card-bottom">
         <div className="habit-streak">
           <Flame size={16} />
-          <span>{habit.streak || 0} day streak</span>
+          <span>Habit schedule</span>
         </div>
 
-        <button
-          className={`habit-check-button ${completed ? 'completed' : ''}`}
-          onClick={handleToggle}
-          aria-label={completed ? 'Mark habit incomplete' : 'Mark habit complete'}
-        >
-          {completed ? <Check size={17} /> : 'Done'}
-        </button>
+        {habit.startTime && (
+          <span className="habit-time">
+            {habit.startTime.slice(0, 5)}
+          </span>
+        )}
       </div>
     </article>
   )

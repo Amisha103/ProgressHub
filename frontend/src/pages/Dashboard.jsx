@@ -1,56 +1,191 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import TaskSection from '../components/dashboard/TaskSection'
 import ProgressCard from '../components/dashboard/ProgressCard'
-import StreakCard from '../components/dashboard/StreakCard'
+import dailyTaskService from '../services/dailyTaskService'
+import habitService from '../services/habitService'
+
+function getLocalDateString(date = new Date()) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+function getPreviousDateRange(today) {
+  const [year, month, day] = today.split('-').map(Number)
+
+  const endDate = new Date(year, month - 1, day)
+  endDate.setDate(endDate.getDate() - 1)
+
+  const startDate = new Date(endDate)
+  startDate.setDate(startDate.getDate() - 6)
+
+  return {
+    startDate: getLocalDateString(startDate),
+    endDate: getLocalDateString(endDate),
+  }
+}
 
 function Dashboard() {
-  const [todayTasks, setTodayTasks] = useState([
-    { id: 1, title: 'Morning workout', time: '7:00 AM', completed: true },
-    { id: 2, title: 'Read for 30 minutes', time: '9:00 AM', completed: false },
-    { id: 3, title: 'Work on personal project', time: '11:00 AM', completed: false },
-    { id: 4, title: 'Evening walk', time: '6:00 PM', completed: false },
-  ])
+  const [todayTasks, setTodayTasks] = useState([])
+  const [previousTasks, setPreviousTasks] = useState([])
 
-  const [previousTasks, setPreviousTasks] = useState([
-    { id: 5, title: 'Complete yesterday’s journal', completed: false },
-    { id: 6, title: 'Organize study notes', completed: false },
-  ])
+  const [currentStreak, setCurrentStreak] = useState(0)
+  const [bestStreak, setBestStreak] = useState(0)
 
-  const handleToggleToday = (id, completed) => {
-    setTodayTasks((previous) =>
-      previous.map((task) =>
-        task.id === id ? { ...task, completed } : task
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [updatingTaskIds, setUpdatingTaskIds] = useState(new Set())
+
+  useEffect(() => {
+    let cancelled = false
+
+    const loadDashboard = async () => {
+      try {
+        setLoading(true)
+        setError('')
+
+        const [todayData, habitsData] = await Promise.all([
+          dailyTaskService.getTodayTasks(),
+          habitService.getHabits(),
+        ])
+
+        if (cancelled) return
+
+        setTodayTasks(todayData)
+
+        const todayDate =
+          todayData.length > 0
+            ? todayData[0].scheduledDate
+            : getLocalDateString()
+
+        const { startDate, endDate } =
+          getPreviousDateRange(todayDate)
+
+        const [historyData, streakResults] = await Promise.all([
+          dailyTaskService.getTaskHistoryRange(startDate, endDate),
+          Promise.allSettled(
+            habitsData.map((habit) =>
+              habitService.getHabitStreak(habit.id)
+            )
+          ),
+        ])
+
+        if (cancelled) return
+
+        setPreviousTasks(
+          historyData.filter(
+            (task) => task.status !== 'COMPLETED'
+          )
+        )
+
+        const streaks = streakResults
+          .filter((result) => result.status === 'fulfilled')
+          .map((result) => result.value)
+
+        setCurrentStreak(
+          streaks.reduce(
+            (highest, streak) =>
+              Math.max(highest, streak.currentStreak),
+            0
+          )
+        )
+
+        setBestStreak(
+          streaks.reduce(
+            (highest, streak) =>
+              Math.max(highest, streak.longestStreak),
+            0
+          )
+        )
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err.response?.data?.message ||
+            'Unable to load your dashboard. Please try again.'
+          )
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadDashboard()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const handleToggleToday = async (id, newStatus) => {
+    try {
+      setError('')
+
+      setUpdatingTaskIds((previous) =>
+        new Set(previous).add(id)
       )
-    )
+
+      const updatedTask =
+        await dailyTaskService.updateTaskStatus(id, newStatus)
+
+      setTodayTasks((previous) =>
+        previous.map((task) =>
+          task.id === id ? updatedTask : task
+        )
+      )
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to update task status. Please try again.'
+      )
+    } finally {
+      setUpdatingTaskIds((previous) => {
+        const next = new Set(previous)
+        next.delete(id)
+        return next
+      })
+    }
   }
 
-  const handleTogglePrevious = (id, completed) => {
-    setPreviousTasks((previous) =>
-      previous.map((task) =>
-        task.id === id ? { ...task, completed } : task
+  const handleTogglePrevious = async (id, newStatus) => {
+    try {
+      setError('')
+
+      setUpdatingTaskIds((previous) =>
+        new Set(previous).add(id)
       )
-    )
-  }
 
-  const handleAddTask = () => {
-    const title = window.prompt('Enter your new task:')
+      const updatedTask =
+        await dailyTaskService.updateTaskStatus(id, newStatus)
 
-    if (!title?.trim()) return
-
-    setTodayTasks((previous) => [
-      ...previous,
-      {
-        id: Date.now(),
-        title: title.trim(),
-        completed: false,
-      },
-    ])
+      setPreviousTasks((previous) =>
+        newStatus === 'COMPLETED'
+          ? previous.filter((task) => task.id !== id)
+          : previous.map((task) =>
+              task.id === id ? updatedTask : task
+            )
+      )
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to update task status. Please try again.'
+      )
+    } finally {
+      setUpdatingTaskIds((previous) => {
+        const next = new Set(previous)
+        next.delete(id)
+        return next
+      })
+    }
   }
 
   const completedTasks = todayTasks.filter(
-    (task) => task.completed
+    (task) => task.status === 'COMPLETED'
   ).length
 
   return (
@@ -62,36 +197,74 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="dashboard-grid">
-        <div className="dashboard-left">
-          <TaskSection
-            title="Moved from earlier days"
-            tasks={previousTasks}
-            onToggle={handleTogglePrevious}
-            emptyMessage="You're all caught up!"
-          />
-
-          <TaskSection
-            title="Today's Tasks"
-            tasks={todayTasks}
-            onToggle={handleToggleToday}
-            onAddTask={handleAddTask}
-            emptyMessage="No tasks planned for today."
-          />
+      {error && (
+        <div className="auth-error" role="alert">
+          {error}
         </div>
+      )}
 
-        <div className="dashboard-right">
-          <ProgressCard
-            completed={completedTasks}
-            total={todayTasks.length}
-          />
-
-          <StreakCard
-            currentStreak={5}
-            bestStreak={12}
-          />
+      {loading ? (
+        <div className="page-placeholder">
+          <p>Loading your dashboard...</p>
         </div>
-      </div>
+      ) : (
+        <div className="dashboard-grid">
+          <div className="dashboard-left">
+            <TaskSection
+              title="Moved from earlier days"
+              tasks={previousTasks}
+              onToggle={handleTogglePrevious}
+              emptyMessage="You're all caught up!"
+              updatingTaskIds={updatingTaskIds}
+            />
+
+            <TaskSection
+              title="Today's Tasks"
+              tasks={todayTasks}
+              onToggle={handleToggleToday}
+              emptyMessage="No habits scheduled for today."
+              updatingTaskIds={updatingTaskIds}
+            />
+          </div>
+
+          <div className="dashboard-right">
+            <ProgressCard
+              completed={completedTasks}
+              total={todayTasks.length}
+            />
+
+            <section className="dashboard-card streak-card">
+              <div className="dashboard-card-header">
+                <div>
+                  <h3>Your Streaks</h3>
+                  <p>Consistency creates progress.</p>
+                </div>
+                <span>🔥</span>
+              </div>
+
+              <div className="streak-stats">
+                <div>
+                  <span className="streak-number">
+                    {currentStreak}
+                  </span>
+                  <span className="streak-label">
+                    Current streak
+                  </span>
+                </div>
+
+                <div>
+                  <span className="streak-number">
+                    {bestStreak}
+                  </span>
+                  <span className="streak-label">
+                    Best streak
+                  </span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,144 +1,293 @@
 
-import { useState } from 'react'
-import { Plus, Sparkles, Map } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import {
+  Sparkles,
+  Target,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  BookOpen,
+  Plus,
+} from 'lucide-react'
 
-import RoadmapCard from '../components/steppie/RoadmapCard'
-import RoadmapForm from '../components/steppie/RoadmapForm'
+import steppieService from '../services/steppieService'
 
 function Steppie() {
-  const [roadmaps, setRoadmaps] = useState([
-    {
-      id: 1,
-      title: 'Learn React',
-      description: 'Build a strong foundation in React development.',
-      icon: '⚛️',
-      steps: [
-        { id: 1, title: 'Understand JSX and components', completed: true },
-        { id: 2, title: 'Learn props and state', completed: true },
-        { id: 3, title: 'Understand React hooks', completed: false },
-        { id: 4, title: 'Build a small project', completed: false },
-      ],
-    },
-    {
-      id: 2,
-      title: 'Improve Daily Fitness',
-      description: 'Build a healthier and more active lifestyle.',
-      icon: '🏃',
-      steps: [
-        { id: 5, title: 'Create a workout routine', completed: true },
-        { id: 6, title: 'Exercise for 20 minutes daily', completed: false },
-        { id: 7, title: 'Track weekly progress', completed: false },
-      ],
-    },
-  ])
+  const [goal, setGoal] = useState('')
+  const [roadmaps, setRoadmaps] = useState([])
+  const [selectedRoadmap, setSelectedRoadmap] = useState(null)
 
-  const [showForm, setShowForm] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [generating, setGenerating] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleAddRoadmap = (roadmapData) => {
-    setRoadmaps((previous) => [
-      ...previous,
-      {
-        ...roadmapData,
-        id: Date.now(),
-      },
-    ])
+  useEffect(() => {
+    const loadRoadmaps = async () => {
+      try {
+        setError('')
 
-    setShowForm(false)
-  }
+        const data = await steppieService.getRoadmaps()
+        setRoadmaps(data)
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          'Unable to load your roadmaps.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
 
-  const handleToggleStep = (roadmapId, stepId) => {
-    setRoadmaps((previous) =>
-      previous.map((roadmap) =>
-        roadmap.id === roadmapId
-          ? {
-              ...roadmap,
-              steps: roadmap.steps.map((step) =>
-                step.id === stepId
-                  ? { ...step, completed: !step.completed }
-                  : step
-              ),
-            }
-          : roadmap
+    loadRoadmaps()
+  }, [])
+
+  const handleGenerate = async (event) => {
+    event.preventDefault()
+
+    if (!goal.trim()) {
+      setError('Please enter a goal first.')
+      return
+    }
+
+    try {
+      setGenerating(true)
+      setError('')
+
+      const newRoadmap =
+        await steppieService.generateRoadmap(goal.trim())
+
+      setRoadmaps((previous) => [
+        newRoadmap,
+        ...previous,
+      ])
+
+      setSelectedRoadmap(newRoadmap)
+      setGoal('')
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to generate your roadmap. Please try again.'
       )
-    )
-  }
-
-  const handleDeleteRoadmap = (id) => {
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this roadmap?'
-    )
-
-    if (confirmed) {
-      setRoadmaps((previous) =>
-        previous.filter((roadmap) => roadmap.id !== id)
-      )
+    } finally {
+      setGenerating(false)
     }
   }
 
+  const groupedSteps = selectedRoadmap?.steps?.reduce(
+    (groups, step) => {
+      const week = step.weekNumber
+
+      if (!groups[week]) {
+        groups[week] = []
+      }
+
+      groups[week].push(step)
+
+      return groups
+    },
+    {}
+  ) || {}
+
   return (
     <div className="steppie-page">
-      <div className="steppie-welcome">
-        <div className="steppie-welcome-icon">
+      <div className="steppie-header">
+        <div className="steppie-heading-icon">
           <Sparkles size={25} />
         </div>
 
         <div>
-          <h2>Meet Steppie!</h2>
+          <h2>Steppie AI</h2>
+          <p>Your personal AI learning and goal companion.</p>
+        </div>
+      </div>
+
+      <section className="steppie-generator">
+        <div className="steppie-generator-content">
+          <span className="steppie-eyebrow">
+            <Sparkles size={14} />
+            YOUR PERSONAL AI PLANNER
+          </span>
+
+          <h3>Big goals start with small steps.</h3>
+
           <p>
-            Turn your big goals into small, achievable steps.
+            Tell Steppie what you want to achieve.
+            We'll turn your goal into a practical roadmap.
           </p>
+
+          <form onSubmit={handleGenerate}>
+            <div className="steppie-goal-input">
+              <Target size={19} />
+
+              <input
+                type="text"
+                value={goal}
+                onChange={(event) => setGoal(event.target.value)}
+                placeholder="Example: I want to learn React..."
+                maxLength={500}
+                disabled={generating}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="steppie-generate-button"
+              disabled={generating || !goal.trim()}
+            >
+              <Sparkles size={17} />
+
+              {generating
+                ? 'Generating roadmap...'
+                : 'Generate my roadmap'}
+            </button>
+          </form>
         </div>
-      </div>
+      </section>
 
-      <div className="steppie-page-header">
-        <div>
-          <h2>My Roadmaps</h2>
-          <p>
-            Stay focused and make progress one step at a time.
-          </p>
+      {error && (
+        <div className="auth-error" role="alert">
+          {error}
         </div>
-
-        <button
-          className="create-roadmap-button"
-          onClick={() => setShowForm(true)}
-        >
-          <Plus size={18} />
-          <span>New Roadmap</span>
-        </button>
-      </div>
-
-      <div className="steppie-summary">
-        <div>
-          <Map size={19} />
-          <span>{roadmaps.length} active roadmaps</span>
-        </div>
-      </div>
-
-      <div className="roadmaps-list">
-        {roadmaps.length > 0 ? (
-          roadmaps.map((roadmap) => (
-            <RoadmapCard
-              key={roadmap.id}
-              roadmap={roadmap}
-              onToggleStep={handleToggleStep}
-              onDelete={handleDeleteRoadmap}
-            />
-          ))
-        ) : (
-          <div className="steppie-empty">
-            <Sparkles size={30} />
-            <h3>No roadmaps yet</h3>
-            <p>Create your first roadmap and start making progress!</p>
-          </div>
-        )}
-      </div>
-
-      {showForm && (
-        <RoadmapForm
-          onSubmit={handleAddRoadmap}
-          onClose={() => setShowForm(false)}
-        />
       )}
+
+      <div className="steppie-content">
+        <section className="steppie-roadmaps">
+          <div className="steppie-section-header">
+            <div>
+              <h3>Your Roadmaps</h3>
+              <p>Your saved goals and learning journeys.</p>
+            </div>
+
+            <span className="steppie-roadmap-count">
+              {roadmaps.length}
+            </span>
+          </div>
+
+          {loading ? (
+            <div className="page-placeholder">
+              Loading your roadmaps...
+            </div>
+          ) : roadmaps.length === 0 ? (
+            <div className="steppie-empty">
+              <BookOpen size={30} />
+
+              <h4>No roadmaps yet</h4>
+
+              <p>
+                Enter a goal above and let Steppie
+                create your first roadmap.
+              </p>
+            </div>
+          ) : (
+            <div className="steppie-roadmap-list">
+              {roadmaps.map((roadmap) => (
+                <button
+                  key={roadmap.id}
+                  className={`steppie-roadmap-item ${
+                    selectedRoadmap?.id === roadmap.id
+                      ? 'active'
+                      : ''
+                  }`}
+                  onClick={() => setSelectedRoadmap(roadmap)}
+                >
+                  <div className="steppie-roadmap-item-icon">
+                    <Target size={19} />
+                  </div>
+
+                  <div className="steppie-roadmap-item-details">
+                    <strong>{roadmap.title}</strong>
+
+                    <span>
+                      {roadmap.steps?.length || 0} steps
+                    </span>
+                  </div>
+
+                  <ChevronDown size={17} />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="steppie-roadmap-view">
+          {selectedRoadmap ? (
+            <>
+              <div className="steppie-selected-header">
+                <div>
+                  <span className="steppie-eyebrow">
+                    <Sparkles size={13} />
+                    YOUR AI ROADMAP
+                  </span>
+
+                  <h3>{selectedRoadmap.title}</h3>
+
+                  <p>{selectedRoadmap.goal}</p>
+                </div>
+              </div>
+
+              <div className="steppie-weeks">
+                {Object.entries(groupedSteps)
+                  .sort(([a], [b]) => Number(a) - Number(b))
+                  .map(([week, steps]) => (
+                    <div
+                      className="steppie-week"
+                      key={week}
+                    >
+                      <div className="steppie-week-heading">
+                        <h4>Week {week}</h4>
+
+                        <span>
+                          {steps.length} steps
+                        </span>
+                      </div>
+
+                      <div className="steppie-steps">
+                        {steps
+                          .sort(
+                            (a, b) => a.position - b.position
+                          )
+                          .map((step) => (
+                            <article
+                              className="steppie-step"
+                              key={step.id}
+                            >
+                              <div className="steppie-step-number">
+                                {step.position}
+                              </div>
+
+                              <div className="steppie-step-content">
+                                <h5>{step.title}</h5>
+
+                                <p>{step.description}</p>
+
+                                {step.estimatedMinutes && (
+                                  <span className="steppie-step-time">
+                                    <Clock size={13} />
+                                    {step.estimatedMinutes} minutes
+                                  </span>
+                                )}
+                              </div>
+                            </article>
+                          ))}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </>
+          ) : (
+            <div className="steppie-select-empty">
+              <BookOpen size={35} />
+
+              <h3>Your roadmap will appear here</h3>
+
+              <p>
+                Generate a new roadmap or select one
+                from your saved roadmaps.
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   )
 }

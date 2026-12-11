@@ -1,16 +1,12 @@
 
-import { useState } from 'react'
 import { Clock, Check } from 'lucide-react'
 
-function TaskItem({ task, onToggle }) {
-  const [completed, setCompleted] = useState(task.completed)
+function TaskItem({ task, onToggle, disabled = false }) {
+  const completed = task.status === 'COMPLETED'
 
   const handleToggle = () => {
-    const updatedStatus = !completed
-    setCompleted(updatedStatus)
-
-    if (onToggle) {
-      onToggle(task.id, updatedStatus)
+    if (!disabled && onToggle) {
+      onToggle(task.id, completed ? 'PENDING' : 'COMPLETED')
     }
   }
 
@@ -19,6 +15,7 @@ function TaskItem({ task, onToggle }) {
       <button
         className={`task-checkbox ${completed ? 'checked' : ''}`}
         onClick={handleToggle}
+        disabled={disabled}
         aria-label={completed ? 'Mark as incomplete' : 'Mark as complete'}
       >
         {completed && <Check size={15} />}
@@ -27,10 +24,10 @@ function TaskItem({ task, onToggle }) {
       <div className="task-details">
         <span className="task-title">{task.title}</span>
 
-        {task.time && (
+        {task.startTime && (
           <span className="task-time">
             <Clock size={13} />
-            {task.time}
+            {task.startTime.slice(0, 5)}
           </span>
         )}
       </div>

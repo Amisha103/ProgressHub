@@ -1,94 +1,101 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 
 import HabitCard from '../components/habits/HabitCard'
 import HabitForm from '../components/habits/HabitForm'
+import habitService from '../services/habitService'
+import categoryService from '../services/categoryService'
 
 function Habits() {
-  const [habits, setHabits] = useState([
-    {
-      id: 1,
-      name: 'Morning Exercise',
-      category: 'Health',
-      icon: '🏃',
-      color: '#eef2ff',
-      streak: 5,
-      completed: false,
-    },
-    {
-      id: 2,
-      name: 'Read Every Day',
-      category: 'Learning',
-      icon: '📚',
-      color: '#fef3c7',
-      streak: 8,
-      completed: true,
-    },
-    {
-      id: 3,
-      name: 'Drink More Water',
-      category: 'Health',
-      icon: '💧',
-      color: '#dbeafe',
-      streak: 3,
-      completed: false,
-    },
-  ])
+  const [habits, setHabits] = useState([])
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   const [showForm, setShowForm] = useState(false)
   const [editingHabit, setEditingHabit] = useState(null)
 
-  const handleSaveHabit = (habitData) => {
-    if (editingHabit) {
-      setHabits((previous) =>
-        previous.map((habit) =>
-          habit.id === editingHabit.id
-            ? { ...habit, ...habitData }
-            : habit
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true)
+        setError('')
+
+        const [habitsData, categoriesData] = await Promise.all([
+          habitService.getHabits(),
+          categoryService.getCategories(),
+        ])
+
+        setHabits(habitsData)
+        setCategories(categoriesData)
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          'Unable to load your habits. Please try again.'
         )
-      )
-    } else {
-      setHabits((previous) => [
-        ...previous,
-        {
-          ...habitData,
-          id: Date.now(),
-          streak: 0,
-          completed: false,
-        },
-      ])
+      } finally {
+        setLoading(false)
+      }
     }
 
-    setShowForm(false)
-    setEditingHabit(null)
-  }
+    loadData()
+  }, [])
 
   const handleEdit = (habit) => {
     setEditingHabit(habit)
     setShowForm(true)
   }
 
-  const handleDelete = (id) => {
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this habit?'
-    )
+  const handleSaveHabit = async (habitData) => {
+    try {
+      setError('')
 
-    if (confirmed) {
-      setHabits((previous) =>
-        previous.filter((habit) => habit.id !== id)
-      )
+      if (editingHabit) {
+        const updatedHabit = await habitService.updateHabit(
+          editingHabit.id,
+          habitData
+        )
+
+        setHabits((previous) =>
+          previous.map((habit) =>
+            habit.id === editingHabit.id ? updatedHabit : habit
+          )
+        )
+      } else {
+        const newHabit = await habitService.createHabit(habitData)
+
+        setHabits((previous) => [...previous, newHabit])
+      }
+
+      setShowForm(false)
+      setEditingHabit(null)
+    } catch (err) {
+      throw err
     }
   }
 
-  const handleToggle = (id, completed) => {
-    setHabits((previous) =>
-      previous.map((habit) =>
-        habit.id === id
-          ? { ...habit, completed }
-          : habit
-      )
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      'Are you sure you want to archive this habit?'
     )
+
+    if (!confirmed) return
+
+    try {
+      setError('')
+
+      await habitService.archiveHabit(id)
+
+      setHabits((previous) =>
+        previous.filter((habit) => habit.id !== id)
+      )
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to archive this habit. Please try again.'
+      )
+    }
   }
 
   const closeForm = () => {
@@ -106,7 +113,10 @@ function Habits() {
 
         <button
           className="create-habit-button"
-          onClick={() => setShowForm(true)}
+          onClick={() => {
+            setEditingHabit(null)
+            setShowForm(true)
+          }}
         >
           <Plus size={18} />
           <span>Add Habit</span>
@@ -114,26 +124,47 @@ function Habits() {
       </div>
 
       <div className="habits-summary">
-        <span>{habits.length} total habits</span>
+        <span>{habits.length} active habits</span>
       </div>
 
-      <div className="habits-grid">
-        {habits.map((habit) => (
-          <HabitCard
-            key={habit.id}
-            habit={habit}
-            onToggle={handleToggle}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
-        ))}
-      </div>
+      {error && (
+        <div className="auth-error" role="alert">
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="page-placeholder">
+          <p>Loading your habits...</p>
+        </div>
+      ) : habits.length > 0 ? (
+        <div className="habits-grid">
+          {habits.map((habit) => (
+            <HabitCard
+              key={habit.id}
+              habit={{
+                ...habit,
+                name: habit.title,
+                category: habit.categoryName,
+              }}
+              onEdit={() => handleEdit(habit)}
+              onDelete={handleDelete}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="page-placeholder">
+          <h3>No habits yet</h3>
+          <p>Create your first habit to get started!</p>
+        </div>
+      )}
 
       {showForm && (
         <HabitForm
           initialData={editingHabit}
-          onSubmit={handleSaveHabit}
+          categories={categories}
           onClose={closeForm}
+          onSubmit={handleSaveHabit}
         />
       )}
     </div>

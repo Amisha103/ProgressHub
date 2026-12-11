@@ -1,8 +1,13 @@
 
-import { Plus } from 'lucide-react'
 import TaskItem from './TaskItem'
 
-function TaskSection({ title, tasks, onToggle, onAddTask, emptyMessage }) {
+function TaskSection({
+  title,
+  tasks,
+  onToggle,
+  emptyMessage,
+  updatingTaskIds = new Set(),
+}) {
   return (
     <section className="dashboard-card task-section">
       <div className="dashboard-card-header">
@@ -10,17 +15,6 @@ function TaskSection({ title, tasks, onToggle, onAddTask, emptyMessage }) {
           <h3>{title}</h3>
           <p>{tasks.length} tasks</p>
         </div>
-
-        {onAddTask && (
-          <button
-            className="add-task-button"
-            onClick={onAddTask}
-            aria-label="Add task"
-          >
-            <Plus size={18} />
-            <span>Add Task</span>
-          </button>
-        )}
       </div>
 
       <div className="task-list">
@@ -30,10 +24,13 @@ function TaskSection({ title, tasks, onToggle, onAddTask, emptyMessage }) {
               key={task.id}
               task={task}
               onToggle={onToggle}
+              disabled={updatingTaskIds.has(task.id)}
             />
           ))
         ) : (
-          <p className="empty-tasks">{emptyMessage || 'No tasks yet.'}</p>
+          <p className="empty-tasks">
+            {emptyMessage || 'No tasks yet.'}
+          </p>
         )}
       </div>
     </section>

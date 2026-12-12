@@ -3,6 +3,7 @@ package com.progresshub.roadmap;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
+import jakarta.persistence.PreUpdate;
 
 @Entity
 @Table(name = "roadmap_steps")
@@ -122,5 +123,10 @@ public class RoadmapStep {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = Instant.now();
     }
 }

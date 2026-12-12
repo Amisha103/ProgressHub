@@ -61,7 +61,7 @@ public class HabitService {
 
     @Transactional(readOnly = true)
     public java.util.List<Habit> getHabits(UUID userId) {
-        return habitRepository.findAllByUserId(userId);
+        return habitRepository.findByUserIdAndArchivedAtIsNull(userId);
     }
 
     public Habit archiveHabit(UUID userId, UUID habitId) {

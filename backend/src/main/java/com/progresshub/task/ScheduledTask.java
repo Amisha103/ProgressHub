@@ -1,3 +1,4 @@
+
 package com.progresshub.task;
 
 import jakarta.persistence.Column;
@@ -7,6 +8,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -59,6 +62,9 @@ public class ScheduledTask {
 
     @Column(name = "actual_minutes")
     private Integer actualMinutes;
+
+    @Column(name = "sort_order", nullable = false)
+    private Integer sortOrder = 0;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -193,6 +199,14 @@ public class ScheduledTask {
         this.actualMinutes = actualMinutes;
     }
 
+    public Integer getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(Integer sortOrder) {
+        this.sortOrder = sortOrder;
+    }
+
     public DailyTaskStatus getStatus() {
         return status;
     }
@@ -255,5 +269,25 @@ public class ScheduledTask {
 
     public void setVersion(Long version) {
         this.version = version;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        OffsetDateTime now = OffsetDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+
+        if (rolloverCount == null) {
+            rolloverCount = 0;
+        }
+
+        if (sortOrder == null) {
+            sortOrder = 0;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = OffsetDateTime.now();
     }
 }

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
-
+import com.progresshub.roadmap.ReorderRoadmapStepsRequest;
 @RestController
 @RequestMapping("/api/steppie")
 public class SteppieController {
@@ -115,5 +115,18 @@ public class SteppieController {
                 roadmap.getCreatedAt().toInstant(),
                 steps
         );
+    }
+
+    @PutMapping("/roadmaps/{roadmapId}/steps/reorder")
+    public ResponseEntity<Void> reorderSteps(
+            @PathVariable UUID roadmapId,
+            @RequestBody ReorderRoadmapStepsRequest request,
+            Authentication authentication
+    ) {
+        UUID userId = getUserId(authentication);
+
+        roadmapService.reorderSteps(userId, roadmapId, request);
+
+        return ResponseEntity.noContent().build();
     }
 }

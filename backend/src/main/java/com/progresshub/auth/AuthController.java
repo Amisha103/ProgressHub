@@ -179,7 +179,7 @@ public class AuthController {
                 .from(REFRESH_COOKIE_NAME, token)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("None")
+                .sameSite(cookieSecure ? "None" : "Lax")
                 .path("/api/auth")
                 .maxAge(maxAge.isNegative() ? Duration.ZERO : maxAge)
                 .build();

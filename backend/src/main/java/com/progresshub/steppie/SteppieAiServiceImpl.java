@@ -1,3 +1,4 @@
+
 package com.progresshub.steppie;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -5,15 +6,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.genai.Client;
 import com.google.genai.types.GenerateContentConfig;
 import com.google.genai.types.GenerateContentResponse;
-import com.google.genai.types.Schema;
-import com.google.genai.types.Type;
 import com.progresshub.roadmap.RoadmapStepData;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class SteppieAiServiceImpl implements SteppieAiService {
@@ -31,6 +29,7 @@ public class SteppieAiServiceImpl implements SteppieAiService {
 
     @Override
     public List<RoadmapStepData> generateRoadmap(String goal) {
+
         if (apiKey.isBlank()) {
             throw new IllegalStateException("Gemini API key is missing");
         }
@@ -40,63 +39,31 @@ public class SteppieAiServiceImpl implements SteppieAiService {
                 .build();
 
         String prompt = """
-                You are Steppie, a friendly and practical learning planner.
-
-                Create an actionable beginner-friendly roadmap for:
+                Create a practical learning roadmap for this goal:
                 %s
 
-                Divide the roadmap into 3 to 5 weeks.
-                Each week should contain exactly 2 meaningful steps.
+                Requirements:
+                - Exactly 3 weeks.
+                - Exactly 2 steps per week.
+                - Exactly 6 steps total.
+                - Include learning and practical exercises.
+                - Keep descriptions under 25 words.
+                - Keep titles concise.
+                - Estimated time must be in minutes.
 
-                Every step must include:
-                - weekNumber
-                - stepOrder
-                - title
-                - description
-                - estimatedMinutes
+                Return ONLY a valid JSON array.
+                No markdown, no code fences, no extra text.
 
-                Keep titles concise.
-                Keep descriptions to 1 or 2 short sentences.
-                Include learning, practice and real-world application.
-                Make every step achievable.
+                Each item must contain:
+                weekNumber (integer),
+                stepOrder (integer),
+                title (string),
+                description (string),
+                estimatedMinutes (integer).
                 """.formatted(goal);
 
-        Schema stepSchema = Schema.builder()
-                .type(Type.Known.OBJECT)
-                .properties(Map.of(
-                        "weekNumber", Schema.builder()
-                                .type(Type.Known.INTEGER)
-                                .build(),
-                        "stepOrder", Schema.builder()
-                                .type(Type.Known.INTEGER)
-                                .build(),
-                        "title", Schema.builder()
-                                .type(Type.Known.STRING)
-                                .build(),
-                        "description", Schema.builder()
-                                .type(Type.Known.STRING)
-                                .build(),
-                        "estimatedMinutes", Schema.builder()
-                                .type(Type.Known.INTEGER)
-                                .build()
-                ))
-                .required(
-                        "weekNumber",
-                        "stepOrder",
-                        "title",
-                        "description",
-                        "estimatedMinutes"
-                )
-                .build();
-
-        Schema responseSchema = Schema.builder()
-                .type(Type.Known.ARRAY)
-                .items(stepSchema)
-                .build();
-
         GenerateContentConfig config = GenerateContentConfig.builder()
-                .responseMimeType("application/json")
-                .responseSchema(responseSchema)
+                .maxOutputTokens(2048)
                 .build();
 
         long startTime = System.currentTimeMillis();

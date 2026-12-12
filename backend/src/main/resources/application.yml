@@ -38,3 +38,7 @@ app:
 
 gemini:
   api-key: ${GEMINI_API_KEY:}
+
+logging:
+  level:
+    org.springframework.security: DEBUG

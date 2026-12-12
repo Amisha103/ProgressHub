@@ -1,3 +1,4 @@
+
 package com.progresshub.user;
 
 import jakarta.persistence.*;
@@ -35,16 +36,16 @@ public class User {
     private String avatarUrl;
 
     @Column(nullable = false, length = 100)
-    private String timezone;
+    private String timezone = "Asia/Kolkata";
 
     @Column(nullable = false, length = 20)
-    private String locale;
+    private String locale = "en-IN";
 
     @Column(name = "week_starts_on", nullable = false)
-    private Short weekStartsOn;
+    private Short weekStartsOn = (short) 1;
 
     @Column(nullable = false, length = 20)
-    private String status;
+    private String status = "ACTIVE";
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
@@ -55,6 +56,22 @@ public class User {
     @PrePersist
     protected void onCreate() {
         OffsetDateTime now = OffsetDateTime.now();
+
+        if (timezone == null || timezone.isBlank()) {
+            timezone = "Asia/Kolkata";
+        }
+
+        if (locale == null || locale.isBlank()) {
+            locale = "en-IN";
+        }
+
+        if (weekStartsOn == null) {
+            weekStartsOn = (short) 1;
+        }
+
+        if (status == null || status.isBlank()) {
+            status = "ACTIVE";
+        }
 
         if (createdAt == null) {
             createdAt = now;

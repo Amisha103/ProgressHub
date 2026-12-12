@@ -8,9 +8,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.DayOfWeek;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
-
+import java.util.EnumSet;
 @RestController
 @RequestMapping("/api/habits")
 public class HabitController {
@@ -127,5 +129,16 @@ public class HabitController {
                 habit.getCreatedAt(),
                 habit.getUpdatedAt()
         );
+    }
+    private Short[] toRecurrenceDays(Set<DayOfWeek> scheduledDays) {
+
+        Set<DayOfWeek> days = scheduledDays == null || scheduledDays.isEmpty()
+                ? EnumSet.allOf(DayOfWeek.class)
+                : scheduledDays;
+
+        return days.stream()
+                .sorted()
+                .map(day -> (short) day.getValue())
+                .toArray(Short[]::new);
     }
 }

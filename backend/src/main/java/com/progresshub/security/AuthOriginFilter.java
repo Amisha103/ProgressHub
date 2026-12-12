@@ -40,13 +40,15 @@ public class AuthOriginFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
 
         String path = request.getRequestURI();
+        String origin = request.getHeader("Origin");
+
         System.out.println(
                 "AUTH ORIGIN FILTER REACHED: "
                         + request.getMethod()
                         + " "
                         + path
                         + " Origin=["
-                        + request.getHeader("Origin")
+                        + origin
                         + "]"
         );
 
@@ -57,9 +59,12 @@ public class AuthOriginFilter extends OncePerRequestFilter {
         if (cookieAuthEndpoint
                 && "POST".equalsIgnoreCase(request.getMethod())) {
 
-            String origin = request.getHeader("Origin");
+            // Allow requests without Origin (e.g. Postman).
+            // Validate Origin whenever the header is present.
+            if (origin != null
+                    && !origin.isBlank()
+                    && !allowedOrigins.contains(origin.trim())) {
 
-            if (origin == null || !allowedOrigins.contains(origin.trim())) {
                 System.out.println("AUTH ORIGIN FILTER REJECTED REQUEST");
                 System.out.println("Request path: " + path);
                 System.out.println("Received origin: [" + origin + "]");
@@ -81,6 +86,5 @@ public class AuthOriginFilter extends OncePerRequestFilter {
                             + response.getStatus()
             );
         }
-
     }
 }

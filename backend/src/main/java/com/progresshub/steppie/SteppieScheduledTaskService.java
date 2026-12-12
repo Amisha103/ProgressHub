@@ -1,3 +1,4 @@
+
 package com.progresshub.steppie;
 
 import com.progresshub.common.exception.ResourceNotFoundException;
@@ -17,7 +18,10 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -45,7 +49,7 @@ public class SteppieScheduledTaskService {
     @Transactional
     public List<ScheduledTask> scheduleRoadmap(String userEmail, UUID roadmapId) {
         User user = getUser(userEmail);
-        Roadmap roadmap = getRoadmap(roadmapId, user.getId());
+        getRoadmap(roadmapId, user.getId());
 
         List<RoadmapStep> steps =
                 stepRepository.findAllByRoadmap_IdOrderByWeekNumberAscPositionAsc(
@@ -66,6 +70,7 @@ public class SteppieScheduledTaskService {
                         );
 
         if (!existingTasks.isEmpty()) {
+            sortTasks(existingTasks);
             return existingTasks;
         }
 
@@ -86,6 +91,7 @@ public class SteppieScheduledTaskService {
             task.setDurationMinutes(step.getEstimatedMinutes());
             task.setScheduledDate(scheduledDate);
             task.setOriginalDate(scheduledDate);
+            task.setSortOrder(getNextSortOrder(user.getId(), scheduledDate));
             task.setStatus(DailyTaskStatus.PENDING);
             task.setAutoRollover(false);
             task.setRolloverCount((short) 0);
@@ -95,11 +101,15 @@ public class SteppieScheduledTaskService {
 
         scheduledTaskRepository.saveAll(tasks);
 
-        return scheduledTaskRepository
-                .findAllByRoadmapIdAndUserIdOrderByScheduledDateAsc(
-                        roadmapId,
-                        user.getId()
-                );
+        List<ScheduledTask> savedTasks =
+                scheduledTaskRepository
+                        .findAllByRoadmapIdAndUserIdOrderByScheduledDateAsc(
+                                roadmapId,
+                                user.getId()
+                        );
+
+        sortTasks(savedTasks);
+        return savedTasks;
     }
 
     @Transactional(readOnly = true)
@@ -110,7 +120,7 @@ public class SteppieScheduledTaskService {
         User user = getUser(userEmail);
 
         return scheduledTaskRepository
-                .findAllByUserIdAndScheduledDateOrderByIdAsc(
+                .findAllByUserIdAndScheduledDateOrderBySortOrderAscIdAsc(
                         user.getId(),
                         date
                 );
@@ -124,11 +134,15 @@ public class SteppieScheduledTaskService {
         User user = getUser(userEmail);
         getRoadmap(roadmapId, user.getId());
 
-        return scheduledTaskRepository
-                .findAllByRoadmapIdAndUserIdOrderByScheduledDateAsc(
-                        roadmapId,
-                        user.getId()
-                );
+        List<ScheduledTask> tasks =
+                scheduledTaskRepository
+                        .findAllByRoadmapIdAndUserIdOrderByScheduledDateAsc(
+                                roadmapId,
+                                user.getId()
+                        );
+
+        sortTasks(tasks);
+        return tasks;
     }
 
     @Transactional
@@ -175,7 +189,10 @@ public class SteppieScheduledTaskService {
         User user = getUser(userEmail);
         ScheduledTask task = getTask(taskId, user.getId());
 
-        task.setScheduledDate(newDate);
+        if (!newDate.equals(task.getScheduledDate())) {
+            task.setScheduledDate(newDate);
+            task.setSortOrder(getNextSortOrder(user.getId(), newDate));
+        }
 
         return scheduledTaskRepository.save(task);
     }
@@ -194,15 +211,31 @@ public class SteppieScheduledTaskService {
             getRoadmap(roadmapId, user.getId());
         }
 
+        LocalDate taskDate = request.scheduledDate() != null
+                ? request.scheduledDate()
+                : LocalDate.now(INDIA_ZONE);
+
         ScheduledTask task = new ScheduledTask();
         task.setUserId(user.getId());
         task.setSourceType("CUSTOM");
         task.setRoadmapId(roadmapId);
         task.setTitle(request.title().trim());
-        task.setNotes(request.description().trim());
+
+        task.setNotes(
+                request.description() == null ||
+                        request.description().isBlank()
+                        ? null
+                        : request.description().trim()
+        );
+
         task.setDurationMinutes(request.estimatedMinutes());
-        task.setScheduledDate(request.scheduledDate());
-        task.setOriginalDate(request.scheduledDate());
+        task.setScheduledDate(taskDate);
+        task.setOriginalDate(taskDate);
+
+        task.setSortOrder(
+                getNextSortOrder(user.getId(), taskDate)
+        );
+
         task.setStatus(DailyTaskStatus.PENDING);
         task.setAutoRollover(false);
         task.setRolloverCount((short) 0);
@@ -235,12 +268,108 @@ public class SteppieScheduledTaskService {
             );
         }
 
+        if (!request.scheduledDate().equals(task.getScheduledDate())) {
+            task.setScheduledDate(request.scheduledDate());
+            task.setSortOrder(
+                    getNextSortOrder(user.getId(), request.scheduledDate())
+            );
+        }
+
         task.setTitle(request.title().trim());
-        task.setNotes(request.description().trim());
+
+        task.setNotes(
+                request.description() == null ||
+                        request.description().isBlank()
+                        ? null
+                        : request.description().trim()
+        );
+
         task.setDurationMinutes(request.estimatedMinutes());
-        task.setScheduledDate(request.scheduledDate());
 
         return scheduledTaskRepository.save(task);
+    }
+
+    @Transactional
+    public List<ScheduledTask> reorderTasks(
+            String userEmail,
+            LocalDate scheduledDate,
+            List<UUID> taskIds
+    ) {
+        if (scheduledDate == null || taskIds == null || taskIds.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Scheduled date and task order are required"
+            );
+        }
+
+        if (new HashSet<>(taskIds).size() != taskIds.size()) {
+            throw new IllegalArgumentException(
+                    "Duplicate task IDs are not allowed"
+            );
+        }
+
+        User user = getUser(userEmail);
+
+        List<ScheduledTask> existingTasks =
+                scheduledTaskRepository
+                        .findAllByUserIdAndScheduledDateOrderBySortOrderAscIdAsc(
+                                user.getId(),
+                                scheduledDate
+                        );
+
+        if (existingTasks.size() != taskIds.size()) {
+            throw new IllegalArgumentException(
+                    "Please include every task scheduled for this date"
+            );
+        }
+
+        Set<UUID> existingIds = new HashSet<>();
+        for (ScheduledTask task : existingTasks) {
+            existingIds.add(task.getId());
+        }
+
+        if (!existingIds.equals(new HashSet<>(taskIds))) {
+            throw new IllegalArgumentException(
+                    "One or more tasks are invalid or belong to another date"
+            );
+        }
+
+        List<ScheduledTask> reorderedTasks = new ArrayList<>();
+
+        for (int i = 0; i < taskIds.size(); i++) {
+            ScheduledTask task = getTask(taskIds.get(i), user.getId());
+            task.setSortOrder(i);
+            reorderedTasks.add(task);
+        }
+
+        scheduledTaskRepository.saveAll(reorderedTasks);
+
+        return scheduledTaskRepository
+                .findAllByUserIdAndScheduledDateOrderBySortOrderAscIdAsc(
+                        user.getId(),
+                        scheduledDate
+                );
+    }
+
+    private Integer getNextSortOrder(UUID userId, LocalDate date) {
+        return scheduledTaskRepository
+                .findFirstByUserIdAndScheduledDateOrderBySortOrderDesc(
+                        userId,
+                        date
+                )
+                .map(task -> task.getSortOrder() + 1)
+                .orElse(0);
+    }
+
+    private void sortTasks(List<ScheduledTask> tasks) {
+        tasks.sort(
+                Comparator.comparing(ScheduledTask::getScheduledDate)
+                        .thenComparing(
+                                task -> task.getSortOrder() == null
+                                        ? 0
+                                        : task.getSortOrder()
+                        )
+                        .thenComparing(ScheduledTask::getId)
+        );
     }
 
     private void validateCustomTask(CreateCustomSteppieTaskRequest request) {
@@ -248,13 +377,15 @@ public class SteppieScheduledTaskService {
                 || request.title() == null
                 || request.title().isBlank()
                 || request.title().length() > 300
-                || request.description() == null
-                || request.description().isBlank()
-                || request.description().length() > 2000
+                || (request.description() != null
+                && request.description().length() > 2000)
                 || (request.estimatedMinutes() != null
                 && request.estimatedMinutes() < 1)
                 || request.scheduledDate() == null) {
-            throw new IllegalArgumentException("Invalid custom task details");
+
+            throw new IllegalArgumentException(
+                    "Invalid custom task details"
+            );
         }
     }
 
@@ -263,13 +394,15 @@ public class SteppieScheduledTaskService {
                 || request.title() == null
                 || request.title().isBlank()
                 || request.title().length() > 300
-                || request.description() == null
-                || request.description().isBlank()
-                || request.description().length() > 2000
+                || (request.description() != null
+                && request.description().length() > 2000)
                 || (request.estimatedMinutes() != null
                 && request.estimatedMinutes() < 1)
                 || request.scheduledDate() == null) {
-            throw new IllegalArgumentException("Invalid custom task details");
+
+            throw new IllegalArgumentException(
+                    "Invalid custom task details"
+            );
         }
     }
 
@@ -291,5 +424,64 @@ public class SteppieScheduledTaskService {
                         new ResourceNotFoundException(
                                 "Scheduled task not found"
                         ));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ScheduledTask> getUpcomingTasks(String userEmail) {
+        User user = getUser(userEmail);
+
+        LocalDate today = LocalDate.now(INDIA_ZONE);
+
+        List<ScheduledTask> tasks =
+                scheduledTaskRepository
+                        .findAllByUserIdAndScheduledDateGreaterThanEqualOrderByScheduledDateAscSortOrderAscIdAsc(
+                                user.getId(),
+                                today
+                        );
+
+        tasks.removeIf(task ->
+                task.getStatus() == DailyTaskStatus.COMPLETED ||
+                        task.getStatus() == DailyTaskStatus.CANCELLED
+        );
+
+        return tasks;
+    }
+
+    @Transactional
+    public ScheduledTask updateRoadmapTask(
+            String userEmail,
+            UUID taskId,
+            UpdateCustomSteppieTaskRequest request
+    ) {
+        validateCustomTask(request);
+
+        User user = getUser(userEmail);
+        ScheduledTask task = getTask(taskId, user.getId());
+
+        if (!"ROADMAP_STEP".equals(task.getSourceType())) {
+            throw new IllegalArgumentException(
+                    "Only roadmap tasks can be edited here"
+            );
+        }
+
+        if (!request.scheduledDate().equals(task.getScheduledDate())) {
+            task.setScheduledDate(request.scheduledDate());
+            task.setSortOrder(
+                    getNextSortOrder(user.getId(), request.scheduledDate())
+            );
+        }
+
+        task.setTitle(request.title().trim());
+
+        task.setNotes(
+                request.description() == null ||
+                        request.description().isBlank()
+                        ? null
+                        : request.description().trim()
+        );
+
+        task.setDurationMinutes(request.estimatedMinutes());
+
+        return scheduledTaskRepository.save(task);
     }
 }

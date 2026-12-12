@@ -1,3 +1,4 @@
+
 package com.progresshub.roadmap;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,4 +12,6 @@ public interface RoadmapRepository extends JpaRepository<Roadmap, UUID> {
     List<Roadmap> findAllByUserIdOrderByCreatedAtDesc(UUID userId);
 
     Optional<Roadmap> findByIdAndUserId(UUID id, UUID userId);
+
+    Optional<Roadmap> findByIdAndUser_Id(UUID roadmapId, UUID userId);
 }

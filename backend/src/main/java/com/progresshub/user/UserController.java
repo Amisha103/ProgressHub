@@ -32,10 +32,20 @@ public class UserController {
         );
     }
 
+
     @GetMapping("/email")
-    public User getUserByEmail(@RequestParam String email) {
-        return userService.findByEmail(email);
+    public UserResponse getUserByEmail(@RequestParam String email) {
+        User user = userService.findByEmail(email);
+
+        return new UserResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getCreatedAt(),
+                user.getUpdatedAt()
+        );
     }
+
 
     @PutMapping("/profile")
     public UserResponse updateProfile(

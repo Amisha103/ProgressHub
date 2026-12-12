@@ -1,3 +1,4 @@
+
 package com.progresshub.roadmap;
 
 import com.progresshub.steppie.SteppieAiService;
@@ -6,9 +7,8 @@ import com.progresshub.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -35,7 +35,10 @@ public class RoadmapService {
         return roadmapRepository.findAllByUserIdOrderByCreatedAtDesc(userId);
     }
 
-    public List<RoadmapStepResponse> getRoadmapSteps(UUID userId, UUID roadmapId) {
+    public List<RoadmapStepResponse> getRoadmapSteps(
+            UUID userId,
+            UUID roadmapId
+    ) {
         verifyRoadmapOwnership(userId, roadmapId);
 
         return roadmapStepRepository
@@ -74,24 +77,24 @@ public class RoadmapService {
 
         Roadmap savedRoadmap = roadmapRepository.save(roadmap);
 
-        List<RoadmapStep> stepsToSave = generatedSteps.stream()
-                .sorted(Comparator
-                        .comparing(RoadmapStepData::weekNumber)
-                        .thenComparing(RoadmapStepData::position))
-                .map(data -> {
-                    RoadmapStep step = new RoadmapStep();
-                    step.setRoadmap(savedRoadmap);
-                    step.setWeekNumber(data.weekNumber());
-                    step.setPosition(0); // Assigned sequentially below
-                    step.setTitle(data.title());
-                    step.setDescription(data.description());
-                    step.setEstimatedMinutes(data.estimatedMinutes());
-                    return step;
-                })
-                .toList();
+        List<RoadmapStep> stepsToSave = new ArrayList<>();
 
-        for (int i = 0; i < stepsToSave.size(); i++) {
-            stepsToSave.get(i).setPosition(i + 1);
+        for (RoadmapStepData data : generatedSteps) {
+            Short week = data.weekNumber();
+
+            int nextPosition = (int) stepsToSave.stream()
+                    .filter(step -> step.getWeekNumber().equals(week))
+                    .count() + 1;
+
+            RoadmapStep step = new RoadmapStep();
+            step.setRoadmap(savedRoadmap);
+            step.setWeekNumber(week);
+            step.setPosition(nextPosition);
+            step.setTitle(data.title());
+            step.setDescription(data.description());
+            step.setEstimatedMinutes(data.estimatedMinutes());
+
+            stepsToSave.add(step);
         }
 
         roadmapStepRepository.saveAll(stepsToSave);
@@ -106,21 +109,21 @@ public class RoadmapService {
             RoadmapStepCreateRequest request
     ) {
         Roadmap roadmap = verifyRoadmapOwnership(userId, roadmapId);
+
         validateStepFields(
                 request.weekNumber(),
                 request.title(),
                 request.estimatedMinutes()
         );
 
-        List<RoadmapStep> existingSteps =
-                roadmapStepRepository.findAllByRoadmap_IdOrderByWeekNumberAscPositionAsc(
-                        roadmapId
-                );
+        List<RoadmapStep> weekSteps =
+                roadmapStepRepository
+                        .findAllByRoadmap_IdAndWeekNumberOrderByPositionAsc(
+                                roadmapId,
+                                request.weekNumber()
+                        );
 
-        int nextPosition = existingSteps.stream()
-                .mapToInt(RoadmapStep::getPosition)
-                .max()
-                .orElse(0) + 1;
+        int nextPosition = weekSteps.size() + 1;
 
         RoadmapStep step = new RoadmapStep();
         step.setRoadmap(roadmap);
@@ -144,7 +147,8 @@ public class RoadmapService {
 
         RoadmapStep step = roadmapStepRepository
                 .findByIdAndRoadmap_Id(stepId, roadmapId)
-                .orElseThrow(() -> new IllegalArgumentException("Roadmap step not found"));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Roadmap step not found"));
 
         validateStepFields(
                 request.weekNumber(),
@@ -152,26 +156,39 @@ public class RoadmapService {
                 request.estimatedMinutes()
         );
 
-        if (request.position() == null || request.position() < 1) {
-            throw new IllegalArgumentException("Position must be greater than zero");
+        Short oldWeek = step.getWeekNumber();
+        Short newWeek = request.weekNumber();
+
+        if (!oldWeek.equals(newWeek)) {
+            List<RoadmapStep> oldWeekSteps =
+                    roadmapStepRepository
+                            .findAllByRoadmap_IdAndWeekNumberOrderByPositionAsc(
+                                    roadmapId,
+                                    oldWeek
+                            );
+
+            oldWeekSteps.removeIf(existing ->
+                    existing.getId().equals(stepId));
+
+            for (int i = 0; i < oldWeekSteps.size(); i++) {
+                oldWeekSteps.get(i).setPosition(i + 1);
+            }
+
+            roadmapStepRepository.saveAll(oldWeekSteps);
+
+            List<RoadmapStep> newWeekSteps =
+                    roadmapStepRepository
+                            .findAllByRoadmap_IdAndWeekNumberOrderByPositionAsc(
+                                    roadmapId,
+                                    newWeek
+                            );
+
+            step.setPosition(newWeekSteps.size() + 1);
+        } else if (request.position() != null && request.position() > 0) {
+            step.setPosition(request.position());
         }
 
-        boolean positionTaken = roadmapStepRepository
-                .findAllByRoadmap_IdOrderByWeekNumberAscPositionAsc(roadmapId)
-                .stream()
-                .anyMatch(existing ->
-                        !existing.getId().equals(stepId)
-                                && existing.getPosition().equals(request.position())
-                );
-
-        if (positionTaken) {
-            throw new IllegalArgumentException(
-                    "That position is already used by another step"
-            );
-        }
-
-        step.setWeekNumber(request.weekNumber());
-        step.setPosition(request.position());
+        step.setWeekNumber(newWeek);
         step.setTitle(request.title().trim());
         step.setDescription(request.description());
         step.setEstimatedMinutes(request.estimatedMinutes());
@@ -179,20 +196,119 @@ public class RoadmapService {
         return RoadmapStepResponse.from(roadmapStepRepository.save(step));
     }
 
+
+
     @Transactional
-    public void deleteStep(UUID userId, UUID roadmapId, UUID stepId) {
+    public void reorderSteps(
+            UUID userId,
+            UUID roadmapId,
+            ReorderRoadmapStepsRequest request
+    ) {
+        Roadmap roadmap = roadmapRepository
+                .findByIdAndUser_Id(roadmapId, userId)
+                .orElseThrow(() ->
+                        new RuntimeException("Roadmap not found")
+                );
+
+        Short weekNumber = request.weekNumber();
+
+        if (weekNumber == null || weekNumber < 1) {
+            throw new RuntimeException("Invalid week number");
+        }
+
+        List<RoadmapStep> weekSteps =
+                roadmapStepRepository
+                        .findAllByRoadmap_IdAndWeekNumberOrderByPositionAsc(
+                                roadmapId,
+                                weekNumber
+                        );
+
+        List<UUID> requestedIds = request.stepIds();
+
+        if (requestedIds == null ||
+                requestedIds.size() != weekSteps.size() ||
+                requestedIds.stream().distinct().count() != requestedIds.size()) {
+            throw new RuntimeException("Invalid step ordering");
+        }
+
+        Set<UUID> existingIds = weekSteps.stream()
+                .map(RoadmapStep::getId)
+                .collect(Collectors.toSet());
+
+        if (!existingIds.equals(new HashSet<>(requestedIds))) {
+            throw new RuntimeException(
+                    "Submitted steps do not match the selected week"
+            );
+        }
+
+        Map<UUID, RoadmapStep> stepsById = weekSteps.stream()
+                .collect(Collectors.toMap(
+                        RoadmapStep::getId,
+                        step -> step
+                ));
+
+        // Phase 1: Move positions to a temporary positive range.
+        int temporaryPosition = 1000000;
+
+        for (UUID stepId : requestedIds) {
+            RoadmapStep step = stepsById.get(stepId);
+            step.setPosition(temporaryPosition++);
+        }
+
+        roadmapStepRepository.saveAll(weekSteps);
+        roadmapStepRepository.flush();
+
+        // Phase 2: Assign final consecutive positions.
+        for (int i = 0; i < requestedIds.size(); i++) {
+            RoadmapStep step = stepsById.get(requestedIds.get(i));
+            step.setPosition(i + 1);
+        }
+
+        roadmapStepRepository.saveAll(weekSteps);
+        roadmapStepRepository.flush();
+    }
+
+
+
+    @Transactional
+    public void deleteStep(
+            UUID userId,
+            UUID roadmapId,
+            UUID stepId
+    ) {
         verifyRoadmapOwnership(userId, roadmapId);
 
         RoadmapStep step = roadmapStepRepository
                 .findByIdAndRoadmap_Id(stepId, roadmapId)
-                .orElseThrow(() -> new IllegalArgumentException("Roadmap step not found"));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Roadmap step not found"));
+
+        Short week = step.getWeekNumber();
 
         roadmapStepRepository.delete(step);
+        roadmapStepRepository.flush();
+
+        List<RoadmapStep> remainingSteps =
+                roadmapStepRepository
+                        .findAllByRoadmap_IdAndWeekNumberOrderByPositionAsc(
+                                roadmapId,
+                                week
+                        );
+
+        for (int i = 0; i < remainingSteps.size(); i++) {
+            remainingSteps.get(i).setPosition(i + 1);
+        }
+
+        roadmapStepRepository.saveAll(remainingSteps);
     }
 
-    private Roadmap verifyRoadmapOwnership(UUID userId, UUID roadmapId) {
+    private Roadmap verifyRoadmapOwnership(
+            UUID userId,
+            UUID roadmapId
+    ) {
         return roadmapRepository.findByIdAndUserId(roadmapId, userId)
-                .orElseThrow(() -> new IllegalArgumentException("Roadmap not found"));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Roadmap not found"));
     }
 
     private void validateStepFields(
@@ -201,10 +317,11 @@ public class RoadmapService {
             Integer estimatedMinutes
     ) {
         if (weekNumber == null || weekNumber < 1) {
-            throw new IllegalArgumentException("Week number must be greater than zero");
+            throw new IllegalArgumentException("Invalid week number");
         }
 
-        if (title == null || title.trim().isEmpty() || title.trim().length() > 300) {
+        if (title == null || title.trim().isEmpty()
+                || title.trim().length() > 300) {
             throw new IllegalArgumentException(
                     "Title must contain between 1 and 300 characters"
             );

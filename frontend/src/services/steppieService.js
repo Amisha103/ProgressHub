@@ -37,6 +37,17 @@ const steppieService = {
     return response.data
   },
 
+  // Reorder steps within a week
+  async reorderSteps(roadmapId, weekNumber, stepIds) {
+    await api.put(
+      `/steppie/roadmaps/${roadmapId}/steps/reorder`,
+      {
+        weekNumber,
+        stepIds,
+      }
+    )
+  },
+
   // Delete a roadmap step
   async deleteStep(roadmapId, stepId) {
     await api.delete(

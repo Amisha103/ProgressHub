@@ -355,3 +355,570 @@
     padding: 22px;
   }
 }
+
+
+/* =================================
+   HABIT WEEKDAY SELECTOR
+================================= */
+
+.habit-weekday-selector {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.habit-weekday {
+  min-width: 0;
+  height: 42px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  transition: all 0.2s ease;
+}
+
+.habit-weekday:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.habit-weekday.selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.habit-weekday:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.habit-schedule-hint {
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .habit-weekday-selector {
+    gap: 5px;
+  }
+
+  .habit-weekday {
+    height: 38px;
+    font-size: 11px;
+  }
+}
+/* =================================
+   HABIT CARD - SCHEDULED DAYS
+================================= */
+
+.habit-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.habit-schedule-label {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.habit-schedule-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.habit-day-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  transition: all 0.2s ease;
+}
+
+.habit-day-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.habit-everyday-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.habit-no-days {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-style: italic;
+}
+
+@media (max-width: 480px) {
+  .habit-schedule-days {
+    gap: 5px;
+  }
+
+  .habit-day-chip {
+    min-width: 36px;
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+}
+
+
+/* =================================
+   HABITS & SCHEDULES COMBINED LAYOUT
+================================= */
+
+.habits-schedules-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.habits-schedules-header {
+  margin-bottom: 28px;
+}
+
+.habits-schedules-header h2 {
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.habits-schedules-header p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.habits-schedules-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.habits-schedules-column {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow);
+}
+
+.habits-schedules-column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.habits-schedules-column-header h3 {
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.habits-schedules-column .habits-grid {
+  grid-template-columns: 1fr;
+}
+
+.habits-schedules-column .habits-summary {
+  margin-bottom: 16px;
+}
+
+.add-schedule-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border: none;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.add-schedule-button:hover {
+  background: var(--accent-hover);
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-list-card {
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-primary);
+}
+
+.schedule-list-card h4 {
+  margin-bottom: 7px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.schedule-list-card p {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.schedule-roadmap-name {
+  margin-top: 8px;
+  color: var(--accent) !important;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.schedule-empty-state {
+  padding: 30px 15px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: center;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+}
+
+@media (max-width: 850px) {
+  .habits-schedules-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .habits-schedules-column {
+    padding: 16px;
+  }
+
+  .habits-schedules-column-header {
+    flex-wrap: wrap;
+  }
+
+  .habits-schedules-header h2 {
+    font-size: 22px;
+  }
+}
+
+
+/* =================================
+   SCHEDULE DETAILS
+================================= */
+
+.schedule-date {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.schedule-source-label {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.schedule-clear-filter {
+  margin-bottom: 14px;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* =================================
+   CUSTOM SCHEDULE MODAL
+================================= */
+
+.schedule-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.schedule-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 26px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
+}
+
+.schedule-modal h3 {
+  margin-bottom: 22px;
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.schedule-modal label {
+  display: block;
+  margin: 14px 0 7px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.schedule-modal input,
+.schedule-modal textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  outline: none;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.schedule-modal input:focus,
+.schedule-modal textarea:focus {
+  border-color: var(--accent);
+}
+
+.schedule-modal textarea {
+  resize: vertical;
+}
+
+.schedule-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.schedule-cancel-button {
+  padding: 10px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.schedule-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =================================
+   CLICKABLE SCHEDULE CARDS
+================================= */
+
+.schedule-clickable-card {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.schedule-clickable-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.schedule-clickable-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.schedule-card-main h4 {
+  margin-bottom: 8px;
+}
+
+.schedule-card-main .schedule-date {
+  margin-top: 5px;
+}
+
+.schedule-card-main .schedule-roadmap-name {
+  margin-top: 8px;
+}
+
+/* =================================
+   MODAL HEADER AND DETAILS
+================================= */
+
+.schedule-modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.schedule-modal-heading h3 {
+  margin-bottom: 0;
+}
+
+.schedule-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.schedule-close-button:hover {
+  color: var(--text-primary);
+}
+
+.schedule-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 13px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.schedule-description {
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.schedule-description h4 {
+  margin-bottom: 9px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.schedule-description p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.schedule-detail-roadmap {
+  margin-top: 16px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* =================================
+   EDIT AND DELETE BUTTONS
+================================= */
+
+.schedule-edit-button,
+.schedule-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.schedule-edit-button {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.schedule-edit-button:hover {
+  background: var(--border-color);
+}
+
+.schedule-delete-button {
+  background: #feecec;
+  color: #d93636;
+}
+
+.schedule-delete-button:hover {
+  background: #fbdada;
+}
+
+.schedule-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =================================
+   MOBILE MODAL
+================================= */
+
+@media (max-width: 580px) {
+  .schedule-modal {
+    padding: 20px;
+  }
+
+  .schedule-modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .schedule-modal-actions button {
+    flex: 1;
+  }
+}

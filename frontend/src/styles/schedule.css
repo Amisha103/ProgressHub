@@ -1,0 +1,87 @@
+
+.schedule-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 0 35px;
+  color: var(--text-primary);
+}
+
+.schedule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.schedule-eyebrow {
+  display: inline-block;
+  margin-bottom: 9px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.4px;
+}
+
+.schedule-header h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 750;
+}
+
+.schedule-header p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.schedule-welcome-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  padding: 40px 25px;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  background: var(--card-bg);
+  text-align: center;
+}
+
+.schedule-welcome-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  background: var(--accent-light, rgba(99, 102, 241, 0.12));
+  font-size: 30px;
+}
+
+.schedule-welcome-card h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.schedule-welcome-card p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .schedule-header h2 {
+    font-size: 24px;
+  }
+
+  .schedule-welcome-card {
+    min-height: 280px;
+    padding: 30px 18px;
+  }
+}

@@ -1,7 +1,15 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from 'react-router-dom'
+
 import ProtectedRoute from './components/common/ProtectedRoute'
 import PublicRoute from './components/common/PublicRoute'
+
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -12,6 +20,18 @@ import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
 
 import MainLayout from './layouts/MainLayout'
+
+// Redirect old schedule URLs to the combined Habits & Schedules page.
+function ScheduleRedirect() {
+  const location = useLocation()
+
+  return (
+    <Navigate
+      to={`/habits${location.search}`}
+      replace
+    />
+  )
+}
 
 function App() {
   return (
@@ -55,6 +75,11 @@ function App() {
                 <Steppie />
               </MainLayout>
             }
+          />
+
+          <Route
+            path="/schedule"
+            element={<ScheduleRedirect />}
           />
 
           <Route

@@ -15,7 +15,7 @@ import { useAuth } from '../../context/AuthContext'
 
 const navigationItems = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { name: 'My Habits', path: '/habits', icon: ListChecks },
+  { name: 'Habits & Schedules', path: '/habits', icon: ListChecks },
   { name: 'Steppie', path: '/steppie', icon: Sparkles },
   { name: 'History', path: '/history', icon: History },
   { name: 'Analytics', path: '/analytics', icon: ChartNoAxesCombined },

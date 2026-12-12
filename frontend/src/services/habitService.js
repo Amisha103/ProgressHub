@@ -21,6 +21,13 @@ const habitService = {
     const response = await api.patch(`/habits/${id}/archive`)
     return response.data
   },
+  async getTaskHistoryRange(startDate, endDate) {
+  const response = await api.get('/daily-tasks/history/range', {
+    params: { startDate, endDate },
+  })
+
+  return response.data
+},
 
   async getHabitStreak(id) {
     const response = await api.get(`/habits/${id}/streak`)

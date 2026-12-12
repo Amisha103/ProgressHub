@@ -183,10 +183,19 @@ function Habits() {
   const openCreateSchedule = () => {
     setEditingTask(null)
 
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+
+    const tomorrowDate = [
+      tomorrow.getFullYear(),
+      String(tomorrow.getMonth() + 1).padStart(2, '0'),
+      String(tomorrow.getDate()).padStart(2, '0'),
+    ].join('-')
+
     setScheduleForm({
       title: '',
       description: '',
-      scheduledDate: '',
+      scheduledDate: tomorrowDate,
       estimatedMinutes: '',
     })
 
@@ -224,10 +233,17 @@ function Habits() {
       }
 
       if (editingTask) {
-        await scheduleService.updateCustomTask(
-          editingTask.id,
-          taskData
-        )
+        if (editingTask.sourceType === 'ROADMAP_STEP') {
+          await scheduleService.updateRoadmapTask(
+            editingTask.id,
+            taskData
+          )
+        } else {
+          await scheduleService.updateCustomTask(
+            editingTask.id,
+            taskData
+          )
+        }
       } else {
         await scheduleService.createCustomTask(taskData)
       }
@@ -500,16 +516,14 @@ function Habits() {
 
             <div className="schedule-modal-actions">
 
-              {selectedTask.sourceType === 'CUSTOM' && (
-                <button
-                  type="button"
-                  className="schedule-edit-button"
-                  onClick={() => openEditSchedule(selectedTask)}
-                >
-                  <Pencil size={15} />
-                  Edit
-                </button>
-              )}
+              <button
+                type="button"
+                className="schedule-edit-button"
+                onClick={() => openEditSchedule(selectedTask)}
+              >
+                <Pencil size={15} />
+                Edit
+              </button>
 
               <button
                 type="button"

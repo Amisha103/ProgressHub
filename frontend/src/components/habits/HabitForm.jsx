@@ -24,17 +24,24 @@ const dayNumberToName = {
   7: 'SUNDAY',
 }
 
+function getTodayDate() {
+  const today = new Date()
+
+  const year = today.getFullYear()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
 function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     categoryId: '',
-    icon: '🎯',
-    color: '#eef2ff',
-    startDate: new Date().toLocaleDateString('en-CA'),
+    startDate: getTodayDate(),
     endDate: '',
     startTime: '',
-    durationMinutes: '',
     reminderMinutesBefore: '',
     scheduledDays: defaultDays,
   })
@@ -48,12 +55,9 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
         title: initialData.title || '',
         description: initialData.description || '',
         categoryId: initialData.categoryId || '',
-        icon: initialData.icon || '🎯',
-        color: initialData.color || '#eef2ff',
-        startDate: initialData.startDate || new Date().toLocaleDateString('en-CA'),
+        startDate: getTodayDate(),
         endDate: initialData.endDate || '',
         startTime: initialData.startTime?.slice(0, 5) || '',
-        durationMinutes: initialData.durationMinutes ?? '',
         reminderMinutesBefore: initialData.reminderMinutesBefore ?? '',
         scheduledDays: initialData.recurrenceDays?.length
           ? initialData.recurrenceDays
@@ -66,12 +70,9 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
         title: '',
         description: '',
         categoryId: '',
-        icon: '🎯',
-        color: '#eef2ff',
-        startDate: new Date().toLocaleDateString('en-CA'),
+        startDate: getTodayDate(),
         endDate: '',
         startTime: '',
-        durationMinutes: '',
         reminderMinutesBefore: '',
         scheduledDays: defaultDays,
       })
@@ -105,8 +106,10 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
       return
     }
 
-    if (formData.endDate && formData.endDate < formData.startDate) {
-      setError('End date cannot be before the start date.')
+    const today = getTodayDate()
+
+    if (formData.endDate && formData.endDate < today) {
+      setError('End date cannot be before today.')
       return
     }
 
@@ -114,14 +117,9 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
       title: formData.title.trim(),
       description: formData.description.trim() || null,
       categoryId: formData.categoryId || null,
-      icon: formData.icon || null,
-      color: formData.color || null,
-      startDate: formData.startDate || null,
+      startDate: today,
       endDate: formData.endDate || null,
       startTime: formData.startTime || null,
-      durationMinutes: formData.durationMinutes
-        ? Number(formData.durationMinutes)
-        : null,
       reminderMinutesBefore: formData.reminderMinutesBefore
         ? Number(formData.reminderMinutesBefore)
         : null,
@@ -233,55 +231,27 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
             </p>
           </div>
 
-          <div className="habit-form-row">
-            <div className="habit-form-field">
-              <label htmlFor="habit-start-date">Start date</label>
-              <input
-                id="habit-start-date"
-                name="startDate"
-                type="date"
-                value={formData.startDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="habit-form-field">
-              <label htmlFor="habit-end-date">End date (optional)</label>
-              <input
-                id="habit-end-date"
-                name="endDate"
-                type="date"
-                value={formData.endDate}
-                min={formData.startDate}
-                onChange={handleChange}
-              />
-            </div>
+          <div className="habit-form-field">
+            <label htmlFor="habit-end-date">End date (optional)</label>
+            <input
+              id="habit-end-date"
+              name="endDate"
+              type="date"
+              value={formData.endDate}
+              min={getTodayDate()}
+              onChange={handleChange}
+            />
           </div>
 
-          <div className="habit-form-row">
-            <div className="habit-form-field">
-              <label htmlFor="habit-start-time">Reminder time</label>
-              <input
-                id="habit-start-time"
-                name="startTime"
-                type="time"
-                value={formData.startTime}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="habit-form-field">
-              <label htmlFor="habit-duration">Duration (minutes)</label>
-              <input
-                id="habit-duration"
-                name="durationMinutes"
-                type="number"
-                min="1"
-                value={formData.durationMinutes}
-                onChange={handleChange}
-              />
-            </div>
+          <div className="habit-form-field">
+            <label htmlFor="habit-start-time">Reminder time</label>
+            <input
+              id="habit-start-time"
+              name="startTime"
+              type="time"
+              value={formData.startTime}
+              onChange={handleChange}
+            />
           </div>
 
           <div className="habit-form-field">
@@ -297,30 +267,6 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
               value={formData.reminderMinutesBefore}
               onChange={handleChange}
             />
-          </div>
-
-          <div className="habit-form-row">
-            <div className="habit-form-field">
-              <label htmlFor="habit-icon">Icon (emoji)</label>
-              <input
-                id="habit-icon"
-                name="icon"
-                type="text"
-                value={formData.icon}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="habit-form-field">
-              <label htmlFor="habit-color">Card color</label>
-              <input
-                id="habit-color"
-                name="color"
-                type="color"
-                value={formData.color}
-                onChange={handleChange}
-              />
-            </div>
           </div>
 
           {error && (

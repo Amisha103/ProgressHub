@@ -5,8 +5,9 @@ import TaskSection from '../components/dashboard/TaskSection'
 import ProgressCard from '../components/dashboard/ProgressCard'
 import dailyTaskService from '../services/dailyTaskService'
 import habitService from '../services/habitService'
+import scheduleService from '../services/scheduleService'
 import '../styles/dashboard.css'
-
+import StreakCard from '../components/dashboard/StreakCard'
 function getLocalDateString(date = new Date()) {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -15,19 +16,19 @@ function getLocalDateString(date = new Date()) {
   return `${year}-${month}-${day}`
 }
 
-function getPreviousDateRange(today) {
+function getPreviousDates(today, days = 7) {
   const [year, month, day] = today.split('-').map(Number)
+  const dates = []
 
-  const endDate = new Date(year, month - 1, day)
-  endDate.setDate(endDate.getDate() - 1)
+  const date = new Date(year, month - 1, day)
 
-  const startDate = new Date(endDate)
-  startDate.setDate(startDate.getDate() - 6)
-
-  return {
-    startDate: getLocalDateString(startDate),
-    endDate: getLocalDateString(endDate),
+  for (let i = 1; i <= days; i++) {
+    const previousDate = new Date(date)
+    previousDate.setDate(date.getDate() - i)
+    dates.push(getLocalDateString(previousDate))
   }
+
+  return dates
 }
 
 function Dashboard() {
@@ -49,39 +50,78 @@ function Dashboard() {
         setLoading(true)
         setError('')
 
-        const [todayData, habitsData] = await Promise.all([
+        const today = getLocalDateString()
+
+        const [habitsData, scheduledToday] = await Promise.all([
           dailyTaskService.getTodayTasks(),
-          habitService.getHabits(),
+          scheduleService.getTasksForDate(today),
         ])
 
         if (cancelled) return
 
-        setTodayTasks(todayData)
+        // Identify habits and scheduled tasks separately.
+        const habits = habitsData.map((task) => ({
+          ...task,
+          taskType: 'HABIT',
+          id: `habit-${task.id}`,
+          entityId: task.id,
+        }))
 
-        const todayDate =
-          todayData.length > 0
-            ? todayData[0].scheduledDate
-            : getLocalDateString()
+       const habitIds = new Set(
+  habitsData.map((task) => task.habitId).filter(Boolean)
+)
 
-        const { startDate, endDate } =
-          getPreviousDateRange(todayDate)
+const scheduled = scheduledToday
+  .filter(
+    (task) =>
+      task.status !== 'CANCELLED' &&
+      !habitIds.has(task.habitId)
+  )
+  .map((task) => ({
+    ...task,
+    taskType: 'SCHEDULED',
+    id: `scheduled-${task.id}`,
+    entityId: task.id,
+  }))
+      
 
-        const [historyData, streakResults] = await Promise.all([
-          dailyTaskService.getTaskHistoryRange(startDate, endDate),
-          Promise.allSettled(
-            habitsData.map((habit) =>
-              habitService.getHabitStreak(habit.id)
-            )
-          ),
-        ])
+setTodayTasks([...habits, ...scheduled])
 
-        if (cancelled) return
+        // Load scheduled tasks from the previous 7 days.
+        const previousDates = getPreviousDates(today)
 
-        setPreviousTasks(
-          historyData.filter(
-            (task) => task.status !== 'COMPLETED'
+        const previousResults = await Promise.all(
+          previousDates.map((date) =>
+            scheduleService.getTasksForDate(date)
           )
         )
+
+        if (cancelled) return
+
+        const earlierScheduledTasks = previousResults
+          .flat()
+          .filter(
+            (task) =>
+              task.status !== 'COMPLETED' &&
+              task.status !== 'CANCELLED'
+          )
+          .map((task) => ({
+            ...task,
+            taskType: 'SCHEDULED',
+            id: `scheduled-${task.id}`,
+            entityId: task.id,
+          }))
+
+        setPreviousTasks(earlierScheduledTasks)
+
+        // Keep existing habit streak calculations.
+     const streakResults = await Promise.allSettled(
+  habitsData.map((habit) =>
+    habitService.getHabitStreak(habit.habitId)
+  )
+)
+
+        if (cancelled) return
 
         const streaks = streakResults
           .filter((result) => result.status === 'fulfilled')
@@ -124,19 +164,40 @@ function Dashboard() {
   }, [])
 
   const handleToggleToday = async (id, newStatus) => {
+    const task = todayTasks.find((item) => item.id === id)
+
+    if (!task) return
+
     try {
       setError('')
-
       setUpdatingTaskIds((previous) =>
         new Set(previous).add(id)
       )
 
-      const updatedTask =
-        await dailyTaskService.updateTaskStatus(id, newStatus)
+      let updatedTask
+
+      if (task.taskType === 'HABIT') {
+        updatedTask = await dailyTaskService.updateTaskStatus(
+          task.entityId,
+          newStatus
+        )
+      } else {
+        updatedTask = await scheduleService.updateStatus(
+          task.entityId,
+          newStatus
+        )
+      }
 
       setTodayTasks((previous) =>
-        previous.map((task) =>
-          task.id === id ? updatedTask : task
+        previous.map((item) =>
+          item.id === id
+            ? {
+                ...updatedTask,
+                taskType: task.taskType,
+                id,
+                entityId: task.entityId,
+              }
+            : item
         )
       )
     } catch (err) {
@@ -154,21 +215,33 @@ function Dashboard() {
   }
 
   const handleTogglePrevious = async (id, newStatus) => {
+    const task = previousTasks.find((item) => item.id === id)
+
+    if (!task) return
+
     try {
       setError('')
-
       setUpdatingTaskIds((previous) =>
         new Set(previous).add(id)
       )
 
-      const updatedTask =
-        await dailyTaskService.updateTaskStatus(id, newStatus)
+      const updatedTask = await scheduleService.updateStatus(
+        task.entityId,
+        newStatus
+      )
 
       setPreviousTasks((previous) =>
         newStatus === 'COMPLETED'
-          ? previous.filter((task) => task.id !== id)
-          : previous.map((task) =>
-              task.id === id ? updatedTask : task
+          ? previous.filter((item) => item.id !== id)
+          : previous.map((item) =>
+              item.id === id
+                ? {
+                    ...updatedTask,
+                    taskType: 'SCHEDULED',
+                    id,
+                    entityId: task.entityId,
+                  }
+                : item
             )
       )
     } catch (err) {
@@ -223,7 +296,7 @@ function Dashboard() {
               title="Today's Tasks"
               tasks={todayTasks}
               onToggle={handleToggleToday}
-              emptyMessage="No habits scheduled for today."
+              emptyMessage="No habits or scheduled tasks for today."
               updatingTaskIds={updatingTaskIds}
             />
           </div>
@@ -233,36 +306,10 @@ function Dashboard() {
               completed={completedTasks}
               total={todayTasks.length}
             />
-
-            <section className="dashboard-card streak-card">
-              <div className="dashboard-card-header">
-                <div>
-                  <h3>Your Streaks</h3>
-                  <p>Consistency creates progress.</p>
-                </div>
-                <span>🔥</span>
-              </div>
-
-              <div className="streak-stats">
-                <div>
-                  <span className="streak-number">
-                    {currentStreak}
-                  </span>
-                  <span className="streak-label">
-                    Current streak
-                  </span>
-                </div>
-
-                <div>
-                  <span className="streak-number">
-                    {bestStreak}
-                  </span>
-                  <span className="streak-label">
-                    Best streak
-                  </span>
-                </div>
-              </div>
-            </section>
+<StreakCard
+  currentStreak={currentStreak}
+  bestStreak={bestStreak}
+/>
           </div>
         </div>
       )}

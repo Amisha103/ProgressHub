@@ -922,3 +922,93 @@
     flex: 1;
   }
 }
+
+/* =================================
+   COMPACT HABIT CARDS
+================================= */
+
+.habit-card-compact {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  box-shadow: none;
+  transition: border-color 0.2s ease,
+              transform 0.2s ease;
+}
+
+.habit-card-compact:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.habit-compact-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.habit-card-compact .habit-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.habit-card-compact .habit-schedule-days {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.habit-card-compact .habit-day-chip {
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.habit-card-compact .habit-everyday-label {
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.habit-card-compact .habit-no-days {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.habit-card-compact .habit-menu-wrapper {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.habit-card-compact .habit-menu-button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.habit-card-compact .habit-menu-button:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}

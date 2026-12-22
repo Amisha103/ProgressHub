@@ -123,6 +123,10 @@ public class SteppieScheduledTaskController {
             @RequestBody UpdateCustomSteppieTaskRequest request,
             Authentication authentication
     ) {
+        System.out.println("ROADMAP UPDATE CONTROLLER REACHED");
+        System.out.println("USER: " + authentication.getName());
+        System.out.println("TASK ID: " + taskId);
+
         return ResponseEntity.ok(
                 scheduledTaskService.updateRoadmapTask(
                         authentication.getName(), taskId, request

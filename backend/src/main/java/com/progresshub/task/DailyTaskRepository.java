@@ -5,6 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import java.util.UUID;
 
 public interface DailyTaskRepository extends JpaRepository<DailyTask, UUID> {
@@ -64,4 +67,18 @@ public interface DailyTaskRepository extends JpaRepository<DailyTask, UUID> {
             LocalDate startDate,
             LocalDate endDate
     );
+    @Modifying
+    @Query(value = """
+    INSERT INTO scheduled_tasks
+        (user_id, source_type, habit_id, title, scheduled_date,
+         original_date, start_time, duration_minutes)
+    SELECT user_id, 'HABIT', id, title, :date, :date,
+           start_time, duration_minutes
+    FROM habits
+    WHERE id = :habitId
+    ON CONFLICT (habit_id, original_date) WHERE habit_id IS NOT NULL
+    DO NOTHING
+    """, nativeQuery = true)
+    void insertHabitTaskIfMissing(@Param("habitId") UUID habitId,
+                                  @Param("date") LocalDate date);
 }

@@ -127,7 +127,10 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
       title: formData.title.trim(),
       description: formData.description.trim() || null,
       categoryId: formData.categoryId || null,
-      startDate: today,
+      startDate: initialData?.startDate || today,
+durationMinutes: initialData?.durationMinutes ?? null,
+icon: initialData?.icon ?? null,
+color: initialData?.color ?? null,
       endDate: formData.endDate || null,
       startTime: formData.startTime || null,
       reminderMinutesBefore:

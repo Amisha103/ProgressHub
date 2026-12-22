@@ -74,15 +74,16 @@ export function AuthProvider({ children }) {
     initializeSession()
   }, [initializeSession])
 
-  const value = {
-    user,
-    loading,
-    isAuthenticated: Boolean(user),
-    login,
-    register,
-    googleLogin,
-    logout,
-  }
+const value = {
+  user,
+  loading,
+  isAuthenticated: Boolean(user),
+  updateUser,
+  login,
+  register,
+  googleLogin,
+  logout,
+}
 
   return (
     <AuthContext.Provider value={value}>

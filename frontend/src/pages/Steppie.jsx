@@ -180,6 +180,21 @@ function Steppie() {
     setError('')
   }
 
+  const handleDeleteStep = async (step) => {
+  if (!window.confirm(`Delete "${step.title}" and its scheduled task?`)) return
+
+  const roadmapId = selectedRoadmap.id
+  try {
+    setError('')
+    await steppieService.deleteStep(roadmapId, step.id)
+    await loadRoadmaps()
+    await checkScheduledTasks(roadmapId)
+    setScheduleMessage('Roadmap step deleted.')
+  } catch (err) {
+    setError(err.response?.data?.message || 'Unable to delete this step.')
+  }
+}
+
   const handleStepFormChange = (event) => {
     const { name, value } = event.target
 
@@ -572,7 +587,7 @@ function Steppie() {
                   </strong>
                   <span>Edit existing steps or add your own.</span>
                 </div>
-
+                   
                 <button
                   type="button"
                   className="steppie-add-step-button"
@@ -718,6 +733,15 @@ function Steppie() {
                               >
                                 <Pencil size={16} />
                               </button>
+                              <button
+  type="button"
+  className="steppie-edit-step-button"
+  onClick={() => handleDeleteStep(step)}
+  aria-label={`Delete ${step.title}`}
+  title="Delete step"
+>
+  <X size={16} />
+</button>
                             </article>
                           ))}
                       </div>

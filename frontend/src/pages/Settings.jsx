@@ -3,9 +3,32 @@ import { useState } from 'react'
 import { User, Bell, Palette, Shield } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
+import api from '../services/api'
 import '../styles/settings.css'
 function Settings() {
-  const { user } = useAuth()
+ const { user, updateUser } = useAuth()
+const [name, setName] = useState(user?.name || '')
+const [saving, setSaving] = useState(false)
+const [message, setMessage] = useState('')
+
+const handleSaveName = async (event) => {
+  event.preventDefault()
+  if (!name.trim()) {
+    setMessage('Name cannot be empty.')
+    return
+  }
+  try {
+    setSaving(true)
+    setMessage('')
+    const response = await api.put('/users/profile', { name: name.trim() })
+    updateUser(response.data)
+    setMessage('Name updated.')
+  } catch (err) {
+    setMessage(err.response?.data?.message || 'Unable to update your name.')
+  } finally {
+    setSaving(false)
+  }
+}
   const { theme, setTheme } = useTheme()
 
   const [notifications, setNotifications] = useState(true)
@@ -36,6 +59,27 @@ function Settings() {
             <p>{user?.email || ''}</p>
           </div>
         </div>
+      <form className="settings-name-form" onSubmit={handleSaveName}>
+  <label htmlFor="profile-name">Display name</label>
+  <div className="settings-name-row">
+    <input
+      id="profile-name"
+      value={name}
+      maxLength={100}
+      placeholder="Enter your name"
+      onChange={(event) => setName(event.target.value)}
+    />
+    <button
+      type="submit"
+      disabled={saving || !name.trim() || name.trim() === user?.name}
+    >
+      {saving ? 'Saving...' : 'Save changes'}
+    </button>
+  </div>
+  {message && (
+    <p className="settings-name-message" role="status">{message}</p>
+  )}
+</form>
       </section>
 
       <section className="settings-card">

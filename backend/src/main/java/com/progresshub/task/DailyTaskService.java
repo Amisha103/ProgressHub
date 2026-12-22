@@ -78,6 +78,10 @@ public class DailyTaskService {
      * Empty or null recurrence_days means it does not repeat.
      */
     boolean isHabitScheduledOn(Habit habit, LocalDate date) {
+        if (date.isBefore(habit.getStartDate())
+                || (habit.getEndDate() != null && date.isAfter(habit.getEndDate()))) {
+            return false;
+        }
         Short[] recurrenceDays = habit.getRecurrenceDays();
 
         if (recurrenceDays == null || recurrenceDays.length == 0) {

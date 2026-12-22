@@ -1,8 +1,8 @@
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, LockKeyhole, Mail, User } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import GoogleAuthSection from '../components/common/GoogleAuthSection'
 import '../styles/auth.css'
 
 function Register() {
@@ -149,6 +149,13 @@ function Register() {
             {loading ? 'Creating account...' : 'Create account'}
           </button>
         </form>
+
+        <GoogleAuthSection
+          rememberMe={formData.rememberMe}
+          disabled={loading}
+          onSuccess={() => navigate('/dashboard', { replace: true })}
+          onError={(message) => setError(message)}
+        />
 
         <p className="auth-footer">
           Already have an account?{' '}

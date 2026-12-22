@@ -1,5 +1,4 @@
-
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MoreVertical } from 'lucide-react'
 
 const weekdays = [
@@ -14,6 +13,31 @@ const weekdays = [
 
 function HabitCard({ habit, onEdit, onDelete }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false)
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menuOpen])
 
   const scheduledDays = habit.recurrenceDays || []
 
@@ -43,7 +67,7 @@ function HabitCard({ habit, onEdit, onDelete }) {
         </div>
       </div>
 
-      <div className="habit-menu-wrapper">
+      <div className="habit-menu-wrapper" ref={menuRef}>
         <button
           type="button"
           className="habit-menu-button"

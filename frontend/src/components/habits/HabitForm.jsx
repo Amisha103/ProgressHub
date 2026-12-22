@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 
@@ -79,6 +78,17 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
     }
   }, [initialData])
 
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !saving) {
+        onClose?.()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose, saving])
+
   const handleChange = (event) => {
     const { name, value } = event.target
 
@@ -120,9 +130,11 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
       startDate: today,
       endDate: formData.endDate || null,
       startTime: formData.startTime || null,
-      reminderMinutesBefore: formData.reminderMinutesBefore
-        ? Number(formData.reminderMinutesBefore)
-        : null,
+      reminderMinutesBefore:
+        formData.reminderMinutesBefore !== '' &&
+        formData.reminderMinutesBefore !== null
+          ? Number(formData.reminderMinutesBefore)
+          : null,
       scheduledDays: formData.scheduledDays,
     }
 
@@ -140,8 +152,16 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
   }
 
   return (
-    <div className="habit-form-overlay">
-      <div className="habit-form-card">
+    <div
+      className="habit-form-overlay"
+      onClick={() => {
+        if (!saving) onClose?.()
+      }}
+    >
+      <div
+        className="habit-form-card"
+        onClick={(event) => event.stopPropagation()}
+      >
         <div className="habit-form-header">
           <div>
             <h2>{initialData ? 'Edit Habit' : 'Create a Habit'}</h2>

@@ -128,34 +128,28 @@ function Habits() {
     setEditingHabit(habit)
     setShowForm(true)
   }
-
   const handleSaveHabit = async (habitData) => {
-    try {
-      setError('')
+    setError('')
 
-      if (editingHabit) {
-        const updatedHabit = await habitService.updateHabit(
-          editingHabit.id,
-          habitData
+    if (editingHabit) {
+      const updatedHabit = await habitService.updateHabit(
+        editingHabit.id,
+        habitData
+      )
+
+      setHabits((previous) =>
+        previous.map((habit) =>
+          habit.id === editingHabit.id ? updatedHabit : habit
         )
-
-        setHabits((previous) =>
-          previous.map((habit) =>
-            habit.id === editingHabit.id ? updatedHabit : habit
-          )
-        )
-      } else {
-        const newHabit = await habitService.createHabit(habitData)
-        setHabits((previous) => [...previous, newHabit])
-      }
-
-      setShowForm(false)
-      setEditingHabit(null)
-    } catch (err) {
-      throw err
+      )
+    } else {
+      const newHabit = await habitService.createHabit(habitData)
+      setHabits((previous) => [...previous, newHabit])
     }
-  }
 
+    setShowForm(false)
+    setEditingHabit(null)
+  }
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
       'Are you sure you want to archive this habit?'
@@ -227,9 +221,11 @@ function Habits() {
         title: scheduleForm.title.trim(),
         description: scheduleForm.description.trim() || null,
         scheduledDate: scheduleForm.scheduledDate,
-        estimatedMinutes: scheduleForm.estimatedMinutes
-          ? Number(scheduleForm.estimatedMinutes)
-          : null,
+             estimatedMinutes:
+          scheduleForm.estimatedMinutes !== '' &&
+          scheduleForm.estimatedMinutes !== null
+            ? Number(scheduleForm.estimatedMinutes)
+            : null,
       }
 
       if (editingTask) {

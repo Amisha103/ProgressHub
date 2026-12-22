@@ -881,7 +881,14 @@
   cursor: pointer;
   transition: background 0.2s ease;
 }
+[data-theme="dark"] .schedule-delete-button {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+}
 
+[data-theme="dark"] .schedule-delete-button:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
 .schedule-edit-button {
   background: var(--bg-secondary);
   color: var(--text-primary);

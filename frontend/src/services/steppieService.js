@@ -3,9 +3,16 @@ import api from './api'
 
 const steppieService = {
   // Generate a new AI roadmap
-  async generateRoadmap(goal) {
+  async chat(goal, messages) {
+    const response = await api.post('/steppie/chat', { goal, messages })
+    return response.data.reply
+  },
+
+  async generateRoadmap(goal, messages = [], material = '') {
     const response = await api.post('/steppie/roadmaps/generate', {
       goal,
+      messages,
+      material,
     })
 
     return response.data

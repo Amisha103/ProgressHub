@@ -444,3 +444,43 @@
     display: none;
   }
 }
+.task-move-button {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.task-move-button:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.task-delete-button {
+  padding: 6px 11px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.task-delete-button:hover {
+  background: var(--danger);
+  color: #fff;
+}

@@ -16,20 +16,7 @@ function getLocalDateString(date = new Date()) {
   return `${year}-${month}-${day}`
 }
 
-function getPreviousDates(today, days = 7) {
-  const [year, month, day] = today.split('-').map(Number)
-  const dates = []
 
-  const date = new Date(year, month - 1, day)
-
-  for (let i = 1; i <= days; i++) {
-    const previousDate = new Date(date)
-    previousDate.setDate(date.getDate() - i)
-    dates.push(getLocalDateString(previousDate))
-  }
-
-  return dates
-}
 
 function Dashboard() {
   const [todayTasks, setTodayTasks] = useState([])
@@ -88,31 +75,22 @@ const scheduled = scheduledToday
 setTodayTasks([...habits, ...scheduled])
 
         // Load scheduled tasks from the previous 7 days.
-        const previousDates = getPreviousDates(today)
+    const overdue = await scheduleService.getOverdueTasks()
 
-        const previousResults = await Promise.all(
-          previousDates.map((date) =>
-            scheduleService.getTasksForDate(date)
-          )
-        )
+if (cancelled) return
 
-        if (cancelled) return
+setPreviousTasks(
+  overdue
+    .filter((task) => !task.habitId)
+    .map((task) => ({
+      ...task,
+      taskType: 'SCHEDULED',
+      id: `scheduled-${task.id}`,
+      entityId: task.id,
+    }))
+)
 
-        const earlierScheduledTasks = previousResults
-          .flat()
-          .filter(
-            (task) =>
-              task.status !== 'COMPLETED' &&
-              task.status !== 'CANCELLED'
-          )
-          .map((task) => ({
-            ...task,
-            taskType: 'SCHEDULED',
-            id: `scheduled-${task.id}`,
-            entityId: task.id,
-          }))
-
-        setPreviousTasks(earlierScheduledTasks)
+        
 
         // Keep existing habit streak calculations.
      const streakResults = await Promise.allSettled(
@@ -213,6 +191,31 @@ setTodayTasks([...habits, ...scheduled])
       })
     }
   }
+  const handleMoveToToday = async (id) => {
+  const task = previousTasks.find((item) => item.id === id)
+  if (!task) return
+
+  try {
+    setError('')
+    await scheduleService.rescheduleTask(task.entityId, getLocalDateString())
+    setPreviousTasks((list) => list.filter((item) => item.id !== id))
+    setTodayTasks((list) => [...list, task])
+  } catch {
+    setError('Unable to move this task.')
+  }
+}
+const handleDeleteMissed = async (id) => {
+  const task = previousTasks.find((item) => item.id === id)
+  if (!task) return
+
+  try {
+    setError('')
+    await scheduleService.deleteScheduledTask(task.entityId)
+    setPreviousTasks((list) => list.filter((item) => item.id !== id))
+  } catch {
+    setError('Unable to delete this task.')
+  }
+}
 
   const handleTogglePrevious = async (id, newStatus) => {
     const task = previousTasks.find((item) => item.id === id)
@@ -257,7 +260,13 @@ setTodayTasks([...habits, ...scheduled])
       })
     }
   }
+ const handleMissedClick = (id, newStatus) => {
+  const task = previousTasks.find((item) => item.id === id)
 
+  // Habits are marked complete; schedules move to today
+  if (task?.habitId) return handleTogglePrevious(id, newStatus)
+  return handleMoveToToday(id)
+}
   const completedTasks = todayTasks.filter(
     (task) => task.status === 'COMPLETED'
   ).length
@@ -283,23 +292,25 @@ setTodayTasks([...habits, ...scheduled])
         </div>
       ) : (
         <div className="dashboard-grid">
-          <div className="dashboard-left">
-            <TaskSection
-              title="Moved from earlier days"
-              tasks={previousTasks}
-              onToggle={handleTogglePrevious}
-              emptyMessage="You're all caught up!"
-              updatingTaskIds={updatingTaskIds}
-            />
+         <div className="dashboard-left">
+<TaskSection
+  title="Missed schedules"
+  tasks={previousTasks}
+  onToggle={handleMoveToToday}
+  onMove={handleMoveToToday}
+  onDelete={handleDeleteMissed}
+  emptyMessage="No missed schedules."
+  updatingTaskIds={updatingTaskIds}
+/>
 
-            <TaskSection
-              title="Today's Tasks"
-              tasks={todayTasks}
-              onToggle={handleToggleToday}
-              emptyMessage="No habits or scheduled tasks for today."
-              updatingTaskIds={updatingTaskIds}
-            />
-          </div>
+  <TaskSection
+    title="Today's Tasks"
+    tasks={todayTasks}
+    onToggle={handleToggleToday}
+    emptyMessage="No habits or scheduled tasks for today."
+    updatingTaskIds={updatingTaskIds}
+  />
+</div>
 
           <div className="dashboard-right">
             <ProgressCard

@@ -93,6 +93,10 @@ async updateRoadmapTask(taskId, taskData) {
       `/steppie/scheduled-tasks/${taskId}`
     )
   },
+  async getOverdueTasks() {
+  const response = await api.get('/steppie/scheduled-tasks/overdue')
+  return response.data
+},
 }
 
 export default scheduleService

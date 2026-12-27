@@ -1,10 +1,11 @@
-
 import TaskItem from './TaskItem'
 
 function TaskSection({
   title,
-  tasks,
+  tasks = [],
   onToggle,
+  onMove,
+  onDelete,
   emptyMessage,
   updatingTaskIds = new Set(),
 }) {
@@ -24,6 +25,8 @@ function TaskSection({
               key={task.id}
               task={task}
               onToggle={onToggle}
+              onMove={onMove}
+              onDelete={onDelete}
               disabled={updatingTaskIds.has(task.id)}
             />
           ))

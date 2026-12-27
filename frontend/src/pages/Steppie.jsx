@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Sparkles,
-  Target,
   Clock,
   ChevronDown,
   BookOpen,
@@ -18,12 +17,12 @@ import {
 
 import steppieService from '../services/steppieService'
 import scheduleService from '../services/scheduleService'
+import SteppieChat from '../components/steppie/SteppieChat'
 import '../styles/steppie.css'
 
 function Steppie() {
   const navigate = useNavigate()
 
-  const [goal, setGoal] = useState('')
   const [roadmaps, setRoadmaps] = useState([])
   const [selectedRoadmap, setSelectedRoadmap] = useState(null)
 
@@ -98,29 +97,23 @@ function Steppie() {
     }
   }
 
-  const handleGenerate = async (event) => {
-    event.preventDefault()
-
-    if (!goal.trim()) {
-      setError('Please enter a goal first.')
-      return
-    }
-
+  const handleGenerate = async (goal, messages, material) => {
     try {
       setGenerating(true)
       setError('')
       setScheduleMessage('')
 
-      const newRoadmap = await steppieService.generateRoadmap(goal.trim())
+      const newRoadmap = await steppieService.generateRoadmap(goal, messages, material)
 
       setRoadmaps((previous) => [newRoadmap, ...previous])
       setSelectedRoadmap(newRoadmap)
-      setGoal('')
+      return true
     } catch (err) {
       setError(
         err.response?.data?.message ||
         'Unable to generate your roadmap. Please try again.'
       )
+      return false
     } finally {
       setGenerating(false)
     }
@@ -422,29 +415,7 @@ function Steppie() {
             We'll turn your goal into a practical roadmap.
           </p>
 
-          <form onSubmit={handleGenerate}>
-            <div className="steppie-goal-input">
-              <Target size={19} />
-
-              <input
-                type="text"
-                value={goal}
-                onChange={(event) => setGoal(event.target.value)}
-                placeholder="Example: I want to learn React..."
-                maxLength={500}
-                disabled={generating}
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="steppie-generate-button"
-              disabled={generating || !goal.trim()}
-            >
-              <Sparkles size={17} />
-              {generating ? 'Generating roadmap...' : 'Generate my roadmap'}
-            </button>
-          </form>
+          <SteppieChat onGenerate={handleGenerate} generating={generating} />
         </div>
       </section>
 
@@ -482,7 +453,7 @@ function Steppie() {
               <BookOpen size={30} />
               <h4>No roadmaps yet</h4>
               <p>
-                Enter a goal above and let Steppie create your first roadmap.
+                Tell Steppie your goal above to create your first roadmap.
               </p>
             </div>
           ) : (

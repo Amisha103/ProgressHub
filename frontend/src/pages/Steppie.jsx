@@ -506,6 +506,21 @@ function Steppie() {
                   <p>{selectedRoadmap.goal}</p>
                 </div>
 
+                {isScheduled && (() => {
+                  const done = scheduledTasks.filter(
+                    (task) => task.status === 'COMPLETED' && task.roadmapStepId
+                  ).length
+                  const total = selectedRoadmap.steps?.length || 0
+                  const percent = total ? Math.min(100, Math.round((done / total) * 100)) : 0
+
+                  return (
+                    <div className="roadmap-progress">
+                      <progress value={percent} max="100" aria-label="Roadmap progress" />
+                      <span>{done} of {total} steps done ({percent}%)</span>
+                    </div>
+                  )
+                })()}
+
                 <div className="steppie-roadmap-actions">
                   {checkingSchedule ? (
                     <button
@@ -693,7 +708,12 @@ function Steppie() {
 
                               <div className="steppie-step-content">
                                 <h5>{step.title}</h5>
-                                <p>{step.description}</p>
+                                {step.description && (
+                                  <details className="step-details">
+                                    <summary>Details</summary>
+                                    <p>{step.description}</p>
+                                  </details>
+                                )}
 
                                 {step.estimatedMinutes && (
                                   <span className="steppie-step-time">

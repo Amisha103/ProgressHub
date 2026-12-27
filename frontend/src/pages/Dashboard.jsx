@@ -293,7 +293,16 @@ const handleDeleteMissed = async (id) => {
       ) : (
         <div className="dashboard-grid">
          <div className="dashboard-left">
+  <TaskSection
+    orderKey="progresshub-today-order"
+    title="Today's Tasks"
+    tasks={todayTasks}
+    onToggle={handleToggleToday}
+    emptyMessage="No habits or scheduled tasks for today."
+    updatingTaskIds={updatingTaskIds}
+  />
 <TaskSection
+  collapsible
   title="Missed schedules"
   tasks={previousTasks}
   onToggle={handleMoveToToday}
@@ -302,16 +311,7 @@ const handleDeleteMissed = async (id) => {
   emptyMessage="No missed schedules."
   updatingTaskIds={updatingTaskIds}
 />
-
-  <TaskSection
-    title="Today's Tasks"
-    tasks={todayTasks}
-    onToggle={handleToggleToday}
-    emptyMessage="No habits or scheduled tasks for today."
-    updatingTaskIds={updatingTaskIds}
-  />
-</div>
-
+          </div>
           <div className="dashboard-right">
             <ProgressCard
               completed={completedTasks}

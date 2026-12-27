@@ -1,21 +1,19 @@
 import { useState } from 'react'
-import { Clock, Check } from 'lucide-react'
+import { Clock, Check, ChevronDown, GripVertical } from 'lucide-react'
 
-function TaskItem({ task, onToggle, onMove, onDelete, disabled = false }) {
+function TaskItem({ task, onToggle, onMove, onDelete, disabled = false, dragProps }) {
+  const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const completed = task.status === 'COMPLETED'
-
-  const handleToggle = () => {
-    if (!disabled && onToggle) {
-      onToggle(task.id, completed ? 'PENDING' : 'COMPLETED')
-    }
-  }
+  const details = task.notes || task.description
 
   return (
-    <div className={`task-item ${completed ? 'task-completed' : ''}`}>
+    <div className={`task-item ${completed ? 'task-completed' : ''}`} {...dragProps}>
+      {dragProps && <GripVertical size={16} className="task-grip" aria-hidden="true" />}
+
       <button
         className={`task-checkbox ${completed ? 'checked' : ''}`}
-        onClick={handleToggle}
+        onClick={() => onToggle?.(task.id, completed ? 'PENDING' : 'COMPLETED')}
         disabled={disabled}
         aria-label={completed ? 'Mark as incomplete' : 'Mark as complete'}
       >
@@ -23,28 +21,40 @@ function TaskItem({ task, onToggle, onMove, onDelete, disabled = false }) {
       </button>
 
       <div className="task-details">
-        <span className="task-title">{task.title}</span>
-
+        <button
+          type="button"
+          className="task-title-button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={details ? open : undefined}
+          disabled={!details}
+        >
+          <span className="task-title">{task.title}</span>
+          {details && <ChevronDown size={15} className={open ? 'turned' : ''} />}
+        </button>
         {task.startTime && (
           <span className="task-time">
             <Clock size={13} />
             {task.startTime.slice(0, 5)}
           </span>
         )}
+        {open && <p className="task-notes">{details}</p>}
       </div>
-   {onMove && !task.habitId && (
-  <div className="task-actions">
-    <button type="button" className="task-move-button"
-      onClick={() => onMove(task.id)}>
-      Move to today
-    </button>
-    <button type="button" className="task-delete-button"
-      onClick={() => (confirming ? onDelete(task.id) : setConfirming(true))}
-      onBlur={() => setConfirming(false)}>
-      {confirming ? 'Confirm delete' : 'Delete'}
-    </button>
-  </div>
-)}
+
+      {onMove && !task.habitId && (
+        <div className="task-actions">
+          <button type="button" className="task-move-button" onClick={() => onMove(task.id)}>
+            Move to today
+          </button>
+          <button
+            type="button"
+            className="task-delete-button"
+            onClick={() => (confirming ? onDelete(task.id) : setConfirming(true))}
+            onBlur={() => setConfirming(false)}
+          >
+            {confirming ? 'Confirm delete' : 'Delete'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

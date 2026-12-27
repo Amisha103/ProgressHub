@@ -18,6 +18,23 @@ import scheduleService from '../services/scheduleService'
 import steppieService from '../services/steppieService'
 import '../styles/habits.css'
 
+// Today, this week and later, so the nearest work shows first
+function groupTasks(tasks) {
+  const day = (offset) => {
+    const date = new Date()
+    date.setDate(date.getDate() + offset)
+    return date.toLocaleDateString('en-CA')
+  }
+  const today = day(0)
+  const weekEnd = day(6)
+
+  return [
+    ['Today', tasks.filter((task) => task.scheduledDate <= today)],
+    ['This week', tasks.filter((task) => task.scheduledDate > today && task.scheduledDate <= weekEnd)],
+    ['Later', tasks.filter((task) => task.scheduledDate > weekEnd)],
+  ].filter(([, items]) => items.length > 0)
+}
+
 function Habits() {
   const [searchParams, setSearchParams] = useSearchParams()
   const roadmapFilter = searchParams.get('roadmapId')
@@ -398,7 +415,10 @@ function Habits() {
           ) : displayedTasks.length > 0 ? (
             <div className="schedule-list">
 
-              {displayedTasks.map((task) => (
+              {groupTasks(displayedTasks).map(([label, items]) => (
+              <details className="schedule-group" key={label} open={label !== 'Later'}>
+                <summary>{label} <span>{items.length}</span></summary>
+              {items.map((task) => (
                 <article
                   className="schedule-list-card schedule-clickable-card"
                   key={task.id}
@@ -428,6 +448,8 @@ function Habits() {
                     )}
                   </div>
                 </article>
+              ))}
+              </details>
               ))}
 
             </div>

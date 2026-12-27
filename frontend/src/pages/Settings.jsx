@@ -6,10 +6,11 @@ import CategoryManager from '../components/settings/CategoryManager'
 import api from '../services/api'
 import '../styles/settings.css'
 import CalendarCard from "../components/settings/CalendarCard";
+import { remindersOn, setReminders } from '../hooks/useReminders'
 function Settings() {
   const { user, updateUser } = useAuth()
   const { theme, setTheme } = useTheme()
-  const [notifications, setNotifications] = useState(true)
+ const [notifications, setNotifications] = useState(remindersOn)
   const [name, setName] = useState(user?.name || '')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -114,7 +115,8 @@ function Settings() {
             <input
               type="checkbox"
               checked={notifications}
-              onChange={(event) => setNotifications(event.target.checked)}
+              onChange={async (event) =>
+  setNotifications(await setReminders(event.target.checked))}
             />
             <span />
           </label>

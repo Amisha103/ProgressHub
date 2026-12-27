@@ -1,10 +1,10 @@
-
 import { useState } from 'react'
-
+import useReminders from '../hooks/useReminders'
 import Sidebar from '../components/common/Sidebar'
 import Header from '../components/common/Header'
 import '../styles/layout.css'
 function MainLayout({ children }) {
+  useReminders()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   const closeSidebar = () => setIsSidebarOpen(false)

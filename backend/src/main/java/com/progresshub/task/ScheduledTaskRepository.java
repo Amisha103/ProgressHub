@@ -59,4 +59,6 @@ public interface ScheduledTaskRepository extends JpaRepository<ScheduledTask, UU
             UUID userId,
             LocalDate scheduledDate
     );
+    List<ScheduledTask> findAllByUserIdAndScheduledDateBeforeOrderByScheduledDateAsc(
+            UUID userId, LocalDate date);
 }

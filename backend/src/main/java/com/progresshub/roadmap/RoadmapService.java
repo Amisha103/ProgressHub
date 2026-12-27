@@ -19,12 +19,18 @@ public class RoadmapService {
     private final UserRepository userRepository;
     private final SteppieAiService steppieAiService;
 
+    private final com.progresshub.steppie.StudyMaterialService studyMaterialService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.transaction.support.TransactionTemplate transactionTemplate;
+
     public RoadmapService(
             RoadmapRepository roadmapRepository,
             RoadmapStepRepository roadmapStepRepository,
             UserRepository userRepository,
-            SteppieAiService steppieAiService
+            SteppieAiService steppieAiService,
+            com.progresshub.steppie.StudyMaterialService studyMaterialService
     ) {
+        this.studyMaterialService = studyMaterialService;
         this.roadmapRepository = roadmapRepository;
         this.roadmapStepRepository = roadmapStepRepository;
         this.userRepository = userRepository;
@@ -48,60 +54,65 @@ public class RoadmapService {
                 .toList();
     }
 
-    @Transactional
-    public Roadmap generateAndSaveRoadmap(String userEmail, String goal) {
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    public Roadmap generateAndSaveRoadmap(
+            String userEmail, String goal,
+            List<com.progresshub.steppie.ChatMessage> messages,
+            String material) {
         if (goal == null || goal.trim().isEmpty()) {
             throw new IllegalArgumentException("Goal must not be blank");
         }
-
         String cleanedGoal = goal.trim();
 
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
+        String query = cleanedGoal + (messages == null ? "" : messages.stream()
+                .filter(m -> "user".equals(m.role()))
+                .map(m -> " " + m.text())
+                .collect(java.util.stream.Collectors.joining()));
+
+        // Slow AI calls run with no transaction open
+        String excerpts = studyMaterialService.relevantExcerpts(
+                user.getId(), query.substring(0, Math.min(query.length(), 4000)), material);
         List<RoadmapStepData> generatedSteps =
-                steppieAiService.generateRoadmap(cleanedGoal);
+                steppieAiService.generateRoadmap(cleanedGoal, messages, excerpts);
 
         if (generatedSteps == null || generatedSteps.isEmpty()) {
             throw new IllegalStateException("AI returned no roadmap steps");
         }
 
-        Roadmap roadmap = new Roadmap();
-        roadmap.setUser(user);
-        roadmap.setTitle(cleanedGoal.length() > 200
-                ? cleanedGoal.substring(0, 200)
-                : cleanedGoal);
-        roadmap.setGoal(cleanedGoal);
-        roadmap.setSource("AI");
-        roadmap.setStatus("DRAFT");
+        // Short transaction, only for saving
+        return transactionTemplate.execute(status -> {
+            Roadmap roadmap = new Roadmap();
+            roadmap.setUser(user);
+            roadmap.setTitle(cleanedGoal.length() > 200
+                    ? cleanedGoal.substring(0, 200) : cleanedGoal);
+            roadmap.setGoal(cleanedGoal);
+            roadmap.setSource("AI");
+            roadmap.setStatus("DRAFT");
+            Roadmap savedRoadmap = roadmapRepository.save(roadmap);
 
-        Roadmap savedRoadmap = roadmapRepository.save(roadmap);
+            List<RoadmapStep> stepsToSave = new ArrayList<>();
+            for (RoadmapStepData data : generatedSteps) {
+                Short week = data.weekNumber();
+                int nextPosition = (int) stepsToSave.stream()
+                        .filter(s -> s.getWeekNumber().equals(week))
+                        .count() + 1;
 
-        List<RoadmapStep> stepsToSave = new ArrayList<>();
-
-        for (RoadmapStepData data : generatedSteps) {
-            Short week = data.weekNumber();
-
-            int nextPosition = (int) stepsToSave.stream()
-                    .filter(step -> step.getWeekNumber().equals(week))
-                    .count() + 1;
-
-            RoadmapStep step = new RoadmapStep();
-            step.setRoadmap(savedRoadmap);
-            step.setWeekNumber(week);
-            step.setPosition(nextPosition);
-            step.setTitle(data.title());
-            step.setDescription(data.description());
-            step.setEstimatedMinutes(data.estimatedMinutes());
-
-            stepsToSave.add(step);
-        }
-
-        roadmapStepRepository.saveAll(stepsToSave);
-
-        return savedRoadmap;
+                RoadmapStep step = new RoadmapStep();
+                step.setRoadmap(savedRoadmap);
+                step.setWeekNumber(week);
+                step.setPosition(nextPosition);
+                step.setTitle(data.title());
+                step.setDescription(data.description());
+                step.setEstimatedMinutes(data.estimatedMinutes());
+                stepsToSave.add(step);
+            }
+            roadmapStepRepository.saveAll(stepsToSave);
+            return savedRoadmap;
+        });
     }
-
     @Transactional
     public RoadmapStepResponse createStep(
             UUID userId,

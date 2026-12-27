@@ -27,15 +27,17 @@ public class SteppieScheduledTaskController {
     @PostMapping("/roadmaps/{roadmapId}")
     public ResponseEntity<List<ScheduledTask>> scheduleRoadmap(
             @PathVariable UUID roadmapId,
+            @RequestParam(required = false)
+            @org.springframework.format.annotation.DateTimeFormat(
+                    iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+            java.time.LocalDate startDate,
+            @RequestParam(required = false) java.util.Set<java.time.DayOfWeek> days,
             Authentication authentication
     ) {
         return ResponseEntity.ok(
                 scheduledTaskService.scheduleRoadmap(
-                        authentication.getName(), roadmapId
-                )
-        );
+                        authentication.getName(), roadmapId, startDate, days));
     }
-
     @GetMapping("/date")
     public ResponseEntity<List<ScheduledTask>> getTasksForDate(
             @RequestParam
@@ -172,5 +174,10 @@ public class SteppieScheduledTaskController {
         return ResponseEntity.ok(
                 scheduledTaskService.getUpcomingTasks(authentication.getName())
         );
+    }
+    @GetMapping("/overdue")
+    public ResponseEntity<List<ScheduledTask>> getOverdueTasks(Authentication authentication) {
+        return ResponseEntity.ok(
+                scheduledTaskService.getOverdueTasks(authentication.getName()));
     }
 }

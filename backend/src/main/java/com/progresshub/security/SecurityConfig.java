@@ -68,9 +68,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/calendar/connect"
-                        ).authenticated()
-
-                        .anyRequest().authenticated()
+                        ).authenticated().requestMatchers("/error").permitAll().anyRequest().authenticated()
                 )
                 .addFilterBefore(
                         authOriginFilter,

@@ -52,7 +52,35 @@ public class GlobalExceptionHandler {
                 "message", exception.getMessage()
         );
     }
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> handleConflict(Exception exception) {
+        return Map.of("status", 409,
+                "message", "This conflicts with existing data. It may already exist or be in use.");
+    }
 
+    @ExceptionHandler(com.google.genai.errors.ServerException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public Map<String, Object> handleAiBusy(Exception exception) {
+        return Map.of("status", 503,
+                "message", "Steppie is busy right now. Please try again in a few minutes.");
+    }
+
+    @ExceptionHandler(com.google.genai.errors.ClientException.class)
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    public Map<String, Object> handleAiRejected(Exception exception) {
+        exception.printStackTrace();
+        return Map.of("status", 502,
+                "message", "Steppie couldn't process that request. Please try again later.");
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public Map<String, Object> handleUnexpected(RuntimeException exception) {
+        exception.printStackTrace();   // keeps the real cause in your console
+        return Map.of("status", 500,
+                "message", "Something went wrong. Please try again.");
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

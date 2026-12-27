@@ -37,7 +37,9 @@ public class SteppieController {
     ) {
         Roadmap roadmap = roadmapService.generateAndSaveRoadmap(
                 authentication.getName(),
-                request.getGoal()
+                request.getGoal(),
+                request.getMessages(),
+                request.getMaterial()
         );
 
         UUID userId = getUserId(authentication);

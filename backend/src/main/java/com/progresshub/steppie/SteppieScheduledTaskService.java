@@ -47,7 +47,8 @@ public class SteppieScheduledTaskService {
     }
 
     @Transactional
-    public List<ScheduledTask> scheduleRoadmap(String userEmail, UUID roadmapId) {
+    public List<ScheduledTask> scheduleRoadmap(String userEmail, UUID roadmapId,
+                                               LocalDate startDate, java.util.Set<java.time.DayOfWeek> days) {
         User user = getUser(userEmail);
         getRoadmap(roadmapId, user.getId());
 
@@ -70,16 +71,45 @@ public class SteppieScheduledTaskService {
                         );
 
         if (!existingTasks.isEmpty()) {
-            sortTasks(existingTasks);
-            return existingTasks;
+            // Keep only the steps that have no task yet
+            java.util.Set<UUID> scheduledStepIds = existingTasks.stream()
+                    .map(ScheduledTask::getRoadmapStepId)
+                    .collect(java.util.stream.Collectors.toSet());
+            steps.removeIf(step -> scheduledStepIds.contains(step.getId()));
+
+            if (steps.isEmpty()) {
+                sortTasks(existingTasks);
+                return existingTasks;
+            }
         }
 
-        LocalDate firstDate = LocalDate.now(INDIA_ZONE).plusDays(1);
+        LocalDate today = LocalDate.now(INDIA_ZONE);
+
+        // By default, continue after the last scheduled step
+        LocalDate lastDate = existingTasks.stream()
+                .map(ScheduledTask::getScheduledDate)
+                .max(LocalDate::compareTo)
+                .filter(d -> d.isAfter(today))
+                .orElse(today);
+        LocalDate date = startDate != null ? startDate : lastDate.plusDays(1);
+
+        if (date.isBefore(today)) {
+            throw new IllegalArgumentException("Start date cannot be in the past.");
+        }
+
         List<ScheduledTask> tasks = new ArrayList<>();
 
         for (int i = 0; i < steps.size(); i++) {
             RoadmapStep step = steps.get(i);
-            LocalDate scheduledDate = firstDate.plusDays(i);
+
+            // Skip the days the user does not study
+            while (days != null && !days.isEmpty()
+                    && !days.contains(date.getDayOfWeek())) {
+                date = date.plusDays(1);
+            }
+            LocalDate scheduledDate = date;
+            date = date.plusDays(1);
+
 
             ScheduledTask task = new ScheduledTask();
             task.setUserId(user.getId());
@@ -483,5 +513,23 @@ public class SteppieScheduledTaskService {
         task.setDurationMinutes(request.estimatedMinutes());
 
         return scheduledTaskRepository.save(task);
+    }
+    @Transactional(readOnly = true)
+    public List<ScheduledTask> getOverdueTasks(String userEmail) {
+        User user = getUser(userEmail);
+        LocalDate today = LocalDate.now(INDIA_ZONE);
+
+        List<ScheduledTask> tasks = scheduledTaskRepository
+                .findAllByUserIdAndScheduledDateBeforeOrderByScheduledDateAsc(
+                        user.getId(), today);
+
+        tasks.removeIf(task ->
+                task.getStatus() == DailyTaskStatus.COMPLETED
+                        || task.getStatus() == DailyTaskStatus.CANCELLED
+                        // habits keep the 7-day limit
+                        || (task.getHabitId() != null
+                        && task.getScheduledDate().isBefore(today.minusDays(7))));
+
+        return tasks;
     }
 }

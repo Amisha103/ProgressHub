@@ -5,7 +5,7 @@ import { useTheme } from '../context/ThemeContext'
 import CategoryManager from '../components/settings/CategoryManager'
 import api from '../services/api'
 import '../styles/settings.css'
-
+import CalendarCard from "../components/settings/CalendarCard";
 function Settings() {
   const { user, updateUser } = useAuth()
   const { theme, setTheme } = useTheme()
@@ -76,7 +76,7 @@ function Settings() {
       </section>
 
       <CategoryManager />
-
+<CalendarCard />
       <section className="settings-card">
         <div className="settings-card-heading">
           <Palette size={20} />

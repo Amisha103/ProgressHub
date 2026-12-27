@@ -3,9 +3,11 @@ import api from './api'
 
 const scheduleService = {
   // Add all steps from a roadmap to the user's schedule
-  async scheduleRoadmap(roadmapId) {
+  async scheduleRoadmap(roadmapId, startDate, days) {
     const response = await api.post(
-      `/steppie/scheduled-tasks/roadmaps/${roadmapId}`
+      `/steppie/scheduled-tasks/roadmaps/${roadmapId}`,
+      null,
+      { params: { startDate, days: days?.join(',') } }
     )
 
     return response.data

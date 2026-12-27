@@ -13,11 +13,13 @@ import {
   Pencil,
   X,
   Save,
+  Target,
 } from 'lucide-react'
 
 import steppieService from '../services/steppieService'
 import scheduleService from '../services/scheduleService'
 import SteppieChat from '../components/steppie/SteppieChat'
+import ScheduleOptions, { defaultSchedule } from '../components/steppie/ScheduleOptions'
 import '../styles/steppie.css'
 
 function Steppie() {
@@ -28,6 +30,7 @@ function Steppie() {
 
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
+  const [schedule, setSchedule] = useState(defaultSchedule)
   const [scheduling, setScheduling] = useState(false)
   const [checkingSchedule, setCheckingSchedule] = useState(false)
   const [savingStep, setSavingStep] = useState(false)
@@ -128,7 +131,9 @@ function Steppie() {
       setScheduleMessage('')
 
       const tasks = await scheduleService.scheduleRoadmap(
-        selectedRoadmap.id
+        selectedRoadmap.id,
+        schedule.startDate,
+        schedule.days
       )
 
       setScheduledTasks(tasks || [])
@@ -533,6 +538,8 @@ function Steppie() {
                       </button>
                     </>
                   ) : (
+                    <>
+                    <ScheduleOptions value={schedule} onChange={setSchedule} />
                     <button
                       type="button"
                       className="steppie-schedule-button"
@@ -547,6 +554,7 @@ function Steppie() {
                         ? 'Adding to schedule...'
                         : 'Add to My Schedule'}
                     </button>
+                    </>
                   )}
                 </div>
               </div>

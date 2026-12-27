@@ -33,7 +33,7 @@ function SteppieChat({ onGenerate, generating }) {
     setText('')
     try {
       setSending(true)
-      setError('')
+      setError(err.response?.data?.message || 'Steppie could not reply. Please try again.')
       const reply = await steppieService.chat(goalFrom(next), next)
       setMessages([...next, { role: 'assistant', text: reply }])
     } catch {

@@ -1053,3 +1053,9 @@
 .study-material { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .study-material label, .study-material textarea, .study-material p { width: 100%; }
 .study-material textarea { padding: 10px 13px; border: 1px solid var(--border-color); border-radius: 10px; background: transparent; color: var(--text-primary); font: inherit; resize: vertical; }
+
+.schedule-options { width: 100%; margin-bottom: 12px; color: var(--text-primary); font-size: 13px; }
+.schedule-options input { padding: 7px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: var(--text-primary); }
+.schedule-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.schedule-days button { padding: 6px 11px; border: 1px solid var(--border-color); border-radius: 20px; background: transparent; color: var(--text-primary); cursor: pointer; }
+.schedule-days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }

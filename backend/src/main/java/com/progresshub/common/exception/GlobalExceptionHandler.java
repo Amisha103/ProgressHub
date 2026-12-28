@@ -73,7 +73,16 @@ public class GlobalExceptionHandler {
         return Map.of("status", 502,
                 "message", "Steppie couldn't process that request. Please try again later.");
     }
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public org.springframework.http.ResponseEntity<Map<String, Object>> handleStatus(
+            org.springframework.web.server.ResponseStatusException exception) {
+        int status = exception.getStatusCode().value();
+        String message = exception.getReason() != null
+                ? exception.getReason() : "Request failed.";
 
+        return org.springframework.http.ResponseEntity.status(status)
+                .body(Map.of("status", status, "message", message));
+    }
     @ExceptionHandler(RuntimeException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Map<String, Object> handleUnexpected(RuntimeException exception) {

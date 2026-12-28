@@ -121,12 +121,23 @@ public class SteppieAiServiceImpl implements SteppieAiService {
             throw new IllegalStateException("Gemini API key is missing");
         }
 
-        // Main model first, then a lighter backup
-        List<String> models = List.of("gemini-3.8-flash", "gemini-3.5-flash-lite");
-        com.google.genai.errors.ServerException lastError = null;
+        // Only roadmap generation asks for JSON
+        boolean roadmap = config.responseMimeType().isPresent();
+        List<String> models = roadmap
+                ? List.of("gemini-3.8-flash", "gemini-3.5-flash-lite")
+                : List.of("gemini-3.5-flash-lite", "gemini-3.8-flash");
 
-        try (Client client = Client.builder().apiKey(apiKey).build()) {
+        var httpOptions = com.google.genai.types.HttpOptions.builder()
+                .timeout(roadmap ? 180_000 : 30_000)   // milliseconds
+                .build();
+        RuntimeException lastError = null;
+
+        try (Client client = Client.builder()
+                .apiKey(apiKey)
+                .httpOptions(httpOptions)
+                .build()) {
             for (String model : models) {
+                long start = System.currentTimeMillis();
                 try {
                     String text = client.models
                             .generateContent(model, prompt, config)
@@ -135,8 +146,11 @@ public class SteppieAiServiceImpl implements SteppieAiService {
                     if (text == null || text.isBlank()) {
                         throw new IllegalStateException("Gemini returned no text");
                     }
+                    System.out.println(model + " replied in "
+                            + (System.currentTimeMillis() - start) + " ms");
                     return text;
-                } catch (com.google.genai.errors.ServerException error) {
+                } catch (RuntimeException error) {
+                    System.out.println(model + " failed: " + error.getMessage());
                     lastError = error;
                 }
             }
@@ -144,7 +158,6 @@ public class SteppieAiServiceImpl implements SteppieAiService {
 
         throw lastError;
     }
-
     private String transcript(List<ChatMessage> messages) {
         if (messages == null || messages.isEmpty()) {
             return "(none)";

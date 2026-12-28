@@ -16,7 +16,6 @@ function SteppieChat({ onGenerate, generating }) {
   const busy = sending || generating
   const typed = text.trim()
 
-  // Includes anything still in the input box
   const conversation = () =>
     typed ? [...messages, { role: 'user', text: typed }] : messages
 
@@ -33,11 +32,11 @@ function SteppieChat({ onGenerate, generating }) {
     setText('')
     try {
       setSending(true)
-      setError(err.response?.data?.message || 'Steppie could not reply. Please try again.')
+      setError('')
       const reply = await steppieService.chat(goalFrom(next), next)
       setMessages([...next, { role: 'assistant', text: reply }])
-    } catch {
-      setError('Steppie could not reply. You can still generate the roadmap.')
+    } catch (err) {
+      setError(err.response?.data?.message || 'Steppie could not reply. Please try again.')
     } finally {
       setSending(false)
     }
@@ -73,6 +72,7 @@ function SteppieChat({ onGenerate, generating }) {
 
       <form className="steppie-chat-form" onSubmit={send}>
         <input
+          name="message"
           aria-label="Message Steppie"
           placeholder="e.g. I want to prepare for SDE interviews"
           maxLength={2000}

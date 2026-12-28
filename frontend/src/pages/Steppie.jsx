@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -666,12 +665,16 @@ function Steppie() {
               <div className="steppie-weeks">
                 {Object.entries(groupedSteps)
                   .sort(([a], [b]) => Number(a) - Number(b))
-                  .map(([week, steps]) => (
-                    <div className="steppie-week" key={week}>
-                      <div className="steppie-week-heading">
+                  .map(([week, steps], weekIndex) => (
+                    <details
+                      className="steppie-week"
+                      key={`${selectedRoadmap.id}-${week}`}
+                      open={weekIndex === 0}
+                    >
+                      <summary className="steppie-week-heading">
                         <h4>Week {week}</h4>
                         <span>{steps.length} steps</span>
-                      </div>
+                      </summary>
 
                       <div className="steppie-steps">
                         {[...steps]
@@ -744,7 +747,7 @@ function Steppie() {
                             </article>
                           ))}
                       </div>
-                    </div>
+                    </details>
                   ))}
               </div>
             </>

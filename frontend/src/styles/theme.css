@@ -89,3 +89,36 @@ h1, h2, h3, h4, .sidebar-brand { font-family: 'Bricolage Grotesque', system-ui, 
 @keyframes fall { to { transform: translateY(100vh) rotate(540deg); opacity: .2; } }
 @media (max-width: 700px) { .buddy-xp { display: none; } .buddy-face { width: 54px; height: 54px; } }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+/* ---------- Phones ---------- */
+@media (max-width: 700px) {
+  html, body { overflow-x: hidden; }
+
+  /* Stack rows that were side by side */
+  .settings-name-row,
+  .steppie-chat-form { flex-direction: column; }
+  .settings-name-row input,
+  .steppie-chat-form input { flex: none; width: 100%; }
+  .settings-name-row button,
+  .steppie-chat-form button { justify-content: center; width: 100%; }
+
+  /* More room for content */
+  .dashboard-card,
+  .settings-card { padding: 16px; }
+  .dashboard-welcome { padding: 18px; }
+  .dashboard-welcome h2 { font-size: 22px; }
+  .steppie-bubble { max-width: 92%; }
+  .steppie-steps { padding-left: 22px; }
+  .steppie-step::before { left: -21px; }
+
+  /* Task buttons move under the title */
+  .task-actions { width: 100%; margin: 6px 0 0 36px; }
+
+  /* Easier to tap */
+  .task-checkbox { width: 28px; height: 28px; flex-shrink: 0; }
+  .schedule-days button { min-height: 40px; }
+
+  /* Keep the buddy from covering buttons */
+  .buddy { right: 8px; bottom: 8px; }
+  .buddy-bubble { max-width: 180px; }
+  body { padding-bottom: 70px; }
+}

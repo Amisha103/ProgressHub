@@ -1,4 +1,5 @@
 
+import shortTitle from '../utils/shortTitle'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -384,7 +385,7 @@ function Habits() {
 
               {roadmapFilter && (
                 <p className="schedule-roadmap-name">
-                  {roadmapMap.get(roadmapFilter) || 'Selected roadmap'}
+                  {shortTitle(roadmapMap.get(roadmapFilter)) || 'Selected roadmap'}
                 </p>
               )}
             </div>
@@ -442,7 +443,7 @@ function Habits() {
 
                     {task.roadmapId && (
                       <p className="schedule-roadmap-name">
-                        {roadmapMap.get(String(task.roadmapId)) ||
+                        {shortTitle(roadmapMap.get(String(task.roadmapId))) ||
                           'Steppie Roadmap'}
                       </p>
                     )}

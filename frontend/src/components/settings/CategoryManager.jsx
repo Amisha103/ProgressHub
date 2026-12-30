@@ -71,6 +71,8 @@ const handleDelete = (category) => {
         <button type="submit" disabled={!name.trim()}>Add</button>
       </form>
       {message && <p className="settings-name-message" role="status">{message}</p>}
+      <details className="category-dropdown">
+  <summary>View categories ({categories.length})</summary>
 <ul className="category-list">
   {categories.map((category) => (
     <li key={category.id}>
@@ -111,6 +113,7 @@ const handleDelete = (category) => {
     </li>
   ))}
 </ul>
+</details>
     </section>
   )
 }

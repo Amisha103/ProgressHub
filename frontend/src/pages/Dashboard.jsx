@@ -1,4 +1,5 @@
 
+import DailyThought from '../components/dashboard/DailyThought'
 import { useEffect, useState } from 'react'
 
 import TaskSection from '../components/dashboard/TaskSection'
@@ -276,7 +277,7 @@ const handleDeleteMissed = async (id) => {
       <div className="dashboard-welcome">
         <div>
           <h2>Welcome back!</h2>
-          <p>Small steps today, big progress tomorrow.</p>
+          <DailyThought />
         </div>
       </div>
 

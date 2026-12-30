@@ -1,0 +1,43 @@
+.summit { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 16px; align-items: end; overflow: hidden; border-radius: 22px; background: #12372f; color: #e6eee4; }
+.summit-text { align-self: center; padding: 24px; }
+.summit-text h2 { margin: 0; color: #ffc53d; font-size: 28px; }
+.summit-number { margin: 4px 0; font: 800 56px/1 'Bricolage Grotesque', sans-serif; }
+.summit button { margin-top: 14px; padding: 10px 18px; border: none; border-radius: 12px; background: #ff5a1f; color: #10231e; font-weight: 700; box-shadow: 0 4px 0 #a83608; cursor: pointer; }
+.summit svg { display: block; width: 100%; }
+.summit-sun { fill: #ffc53d; animation: sunrise 1.6s ease both; }
+.summit-back { fill: #1d5246; }
+.summit-front { fill: #2f6f5e; }
+.summit-trail { fill: none; stroke: #e6eee4; stroke-width: 3; stroke-dasharray: 8 8; animation: march 1.2s linear infinite; }
+.flag path { fill: #748c84; stroke: #e6eee4; stroke-width: 2; }
+.flag.reached path { fill: #ff5a1f; animation: wave 1.4s ease-in-out infinite alternate; }
+.climber { transition: transform 1.8s cubic-bezier(.3, .7, .3, 1); }
+.climber > circle:first-child { fill: #ffc53d; stroke: #fff; stroke-width: 2; }
+
+/* Cards in the same map style, with even spacing */
+.analytics-card { border: 2px solid var(--border-color) !important; border-radius: 16px !important; background: var(--bg-secondary) !important; box-shadow: var(--shadow) !important; transition: transform .25s; }
+/* Cards hang from two ropes, like signboards */
+.analytics-card { position: relative; overflow: visible !important; transform-origin: 50% -30px; animation: hang 1.6s ease-out both !important; }
+.analytics-card::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 100%; height: 34px; border-inline: 3px dashed #a8794f; pointer-events: none; }
+.analytics-card::after { content: ""; position: absolute; top: -7px; left: calc(12% - 5px); width: 13px; height: 13px; border-radius: 50%; background: #ff5a1f; box-shadow: 0 0 0 2px #fff; }
+.analytics-card:hover { animation: sway 1.8s ease-in-out !important; }
+div:has(> .summit), div:has(> .analytics-card) { gap: 36px; }
+
+/* Clouds drifting over the mountain */
+.summit { position: relative; }
+.cloud { position: absolute; top: 14px; left: -140px; width: 90px; height: 28px; border-radius: 30px; background: rgba(255,255,255,.75); pointer-events: none; animation: drift 26s linear infinite; }
+.cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.cloud::before { width: 38px; height: 38px; left: 16px; top: -17px; }
+.cloud::after { width: 28px; height: 28px; right: 14px; top: -11px; }
+.cloud-2 { top: 62px; scale: .7; animation-duration: 38s; animation-delay: -14s; }
+.cloud-3 { top: 34px; scale: .5; animation-duration: 50s; animation-delay: -33s; }
+.summit-text { position: relative; z-index: 1; }
+.summit-hint { font-size: 13px; opacity: .75; }
+
+@keyframes drift { to { left: 110%; } }
+@keyframes hang { 0% { opacity: 0; translate: 0 -50px; rotate: -3deg; } 35% { opacity: 1; translate: 0 0; rotate: 2deg; } 60% { rotate: -1deg; } 80% { rotate: .5deg; } }
+@keyframes sway { 25% { rotate: .7deg; } 60% { rotate: -.5deg; } }
+@keyframes march { to { stroke-dashoffset: -16; } }
+@keyframes sunrise { from { transform: translateY(60px); opacity: 0; } }
+@keyframes wave { to { transform: translateY(-3px); } }
+@media (max-width: 700px) { .summit { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .summit *, .analytics-card, .analytics-card:hover { animation: none !important; transition: none !important; } }

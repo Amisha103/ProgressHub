@@ -1,3 +1,4 @@
+import shortTitle from '../utils/shortTitle'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -480,7 +481,7 @@ function Steppie() {
                   </div>
 
                   <div className="steppie-roadmap-item-details">
-                    <strong>{roadmap.title}</strong>
+                    <strong>{shortTitle(roadmap.title)}</strong>
                     <span>{roadmap.steps?.length || 0} steps</span>
                   </div>
 
@@ -501,9 +502,8 @@ function Steppie() {
                     YOUR AI ROADMAP
                   </span>
 
-                  <h3>{selectedRoadmap.title}</h3>
-                  <p>{selectedRoadmap.goal}</p>
-                </div>
+                  <h3 title={selectedRoadmap.goal}>{shortTitle(selectedRoadmap.title)}</h3>
+                                  </div>
 
                 {isScheduled && (() => {
                   const done = scheduledTasks.filter(

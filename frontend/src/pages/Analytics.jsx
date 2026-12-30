@@ -1,3 +1,4 @@
+import SummitClimb from '../components/analytics/SummitClimb'
 import { useEffect, useState } from 'react'
 import analyticsService from '../services/analyticsService'
 import dailyTaskService from '../services/dailyTaskService'
@@ -6,8 +7,8 @@ import achievementRules from '../utils/achievementRules'
 import { useTheme } from '../context/ThemeContext'
 
 const PALETTE = {
-  purple: '#655FEA',
-  purpleDark: '#818CF8',
+  purple: 'var(--accent)',
+  purpleDark: 'var(--accent)',
   red: '#E47777',
   redDark: '#F87171',
 }
@@ -124,7 +125,7 @@ function DonutChart({
   centerLabel,
   size = 170,
   animated = false,
-  trackColor = '#F0F1F5',
+  trackColor = 'var(--border-color)',
 }) {
   const radius = 62
   const circumference = 2 * Math.PI * radius
@@ -181,10 +182,10 @@ function DonutChart({
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[26px] font-bold text-[#202B40] dark:text-[#f1f5f9]">
+        <span className="text-[26px] font-bold text-[var(--text-primary)]">
           {centerValue}
         </span>
-        <span className="mt-0.5 text-xs text-[#8993A5] dark:text-[#94a3b8]">
+        <span className="mt-0.5 text-xs text-[var(--text-secondary)]">
           {centerLabel}
         </span>
       </div>
@@ -202,9 +203,9 @@ function Legend({ items }) {
               className="h-2.5 w-2.5 rounded-full"
               style={{ backgroundColor: item.color }}
             />
-            <span className="text-sm text-[#667085] dark:text-[#cbd5e1]">{item.label}</span>
+            <span className="text-sm text-[var(--text-secondary)]">{item.label}</span>
           </div>
-          <strong className="text-sm text-[#202B40] dark:text-[#f1f5f9]">{item.value}</strong>
+          <strong className="text-sm text-[var(--text-primary)]">{item.value}</strong>
         </div>
       ))}
     </div>
@@ -322,8 +323,8 @@ function Analytics() {
     return (
       <div className="flex min-h-[350px] items-center justify-center">
         <div className="text-center">
-          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[#EEEDFF] border-t-[#655FEA] dark:border-[#312e81] dark:border-t-[#818cf8]" />
-          <p className="mt-4 text-sm text-[#8993A5] dark:text-[#94a3b8]">
+          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[var(--accent-light)] border-t-[var(--accent)]" />
+          <p className="mt-4 text-sm text-[var(--text-secondary)]">
             Gathering your progress...
           </p>
         </div>
@@ -333,14 +334,14 @@ function Analytics() {
 
   if (error || !analytics || !achievementData) {
     return (
-      <div className="rounded-2xl border border-[#EAECF1] bg-white p-8 text-center shadow-sm dark:border-[#334155] dark:bg-[#1e293b]">
-        <p className="font-semibold text-[#202B40] dark:text-[#f1f5f9]">
+      <div className="rounded-2xl border border-[var(--border-color)] bg-white p-8 text-center shadow-sm">
+        <p className="font-semibold text-[var(--text-primary)]">
           Analytics could not be loaded
         </p>
-        <p className="mt-2 text-sm text-[#8993A5] dark:text-[#94a3b8]">{error}</p>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">{error}</p>
         <button
           onClick={() => setRefreshKey((value) => value + 1)}
-          className="mt-5 rounded-xl bg-[#655FEA] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4f46e5]"
+          className="mt-5 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent)]"
         >
           Try again
         </button>
@@ -392,18 +393,18 @@ function Analytics() {
 
   const getHeatColor = (count) => {
     if (isDark) {
-      if (count >= 4) return '#6366f1'
-      if (count === 3) return '#818cf8'
-      if (count === 2) return '#4f46e5'
+      if (count >= 4) return 'var(--accent)'
+      if (count === 3) return 'var(--accent)'
+      if (count === 2) return 'var(--accent)'
       if (count === 1) return '#312e81'
-      return '#334155'
+      return 'var(--text-primary)'
     }
 
-    if (count >= 4) return '#655FEA'
-    if (count === 3) return '#8983F2'
-    if (count === 2) return '#B7B3FA'
-    if (count === 1) return '#E0DEFF'
-    return '#F0F1F5'
+    if (count >= 4) return 'var(--accent)'
+    if (count === 3) return 'var(--accent)'
+    if (count === 2) return '#f6a96c'
+    if (count === 1) return 'var(--accent-light)'
+    return 'var(--border-color)'
   }
 
   const rankedHabits = [...(achievementData.habits || [])]
@@ -412,8 +413,8 @@ function Analytics() {
 
   const podiumHeights = [115, 150, 95]
   const podiumColors = isDark
-    ? ['#312e81', '#6366f1', '#28256b']
-    : ['#E8E7FF', '#655FEA', '#F0EFFF']
+    ? ['#312e81', 'var(--accent)', '#28256b']
+    : ['var(--accent-light)', 'var(--accent)', 'var(--accent-light)']
 
   const roadmaps = achievementData.roadmaps || []
 
@@ -423,12 +424,12 @@ function Analytics() {
 
   const accentColor = isDark ? PALETTE.purpleDark : PALETTE.purple
   const missedColor = isDark ? PALETTE.redDark : PALETTE.red
-  const trackColor = isDark ? '#334155' : '#F0F1F5'
+  const trackColor = isDark ? 'var(--text-primary)' : 'var(--border-color)'
 
   const dailyItems = [
     { label: 'Completed', value: completedTasks, color: accentColor },
     { label: 'Missed', value: skippedTasks, color: missedColor },
-    { label: 'Pending', value: pendingTasks, color: isDark ? '#475569' : '#D7D9E2' },
+    { label: 'Pending', value: pendingTasks, color: isDark ? '#475569' : 'var(--border-color)' },
   ]
 
   const dateLabel = period === 'Monthly'
@@ -471,18 +472,20 @@ function Analytics() {
         }
       `}</style>
 
+      <SummitClimb done={completedTasks} total={totalTasks} />
+
       {/* Period selector */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-[#202B40] dark:text-[#f1f5f9]">
+          <p className="text-sm font-semibold text-[var(--text-primary)]">
             {dateLabel}
           </p>
-          <p className="mt-1 text-xs text-[#8993A5] dark:text-[#94a3b8]">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Track your progress and celebrate every step.
           </p>
         </div>
 
-        <div className="flex rounded-xl border border-[#EAECF1] bg-white p-1 shadow-sm dark:border-[#334155] dark:bg-[#1e293b]">
+        <div className="flex rounded-xl border border-[var(--border-color)] bg-white p-1 shadow-sm">
           {['Weekly', 'Monthly'].map((item) => (
             <button
               key={item}
@@ -495,8 +498,8 @@ function Analytics() {
               aria-pressed={period === item}
               className={`rounded-lg px-5 py-2 text-sm font-semibold transition-all ${
                 period === item
-                  ? 'bg-[#655FEA] text-white shadow-sm dark:bg-[#6366f1]'
-                  : 'text-[#8993A5] hover:bg-[#F7F7FF] hover:text-[#202B40] dark:text-[#94a3b8] dark:hover:bg-[#334155] dark:hover:text-[#f1f5f9]'
+                  ? 'bg-[var(--accent)] text-white shadow-sm'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--accent-light)] hover:text-[var(--text-primary)]'
               }`}
             >
               {item}
@@ -506,21 +509,21 @@ function Analytics() {
       </div>
 
       {/* Activity section */}
-      <section className="analytics-card overflow-hidden rounded-3xl border border-[#EAECF1] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7 dark:border-[#334155] dark:bg-[#1e293b]">
+      <section className="analytics-card overflow-hidden rounded-3xl border border-[var(--border-color)] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7">
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-[#202B40] dark:text-[#f1f5f9]">
+            <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
               Your activity
             </h2>
-            <p className="mt-1 text-sm text-[#8993A5] dark:text-[#94a3b8]">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Every completed task moves you forward.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl bg-[#F2F1FF] px-4 py-2.5 dark:bg-[#312e81]/60">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#655FEA] dark:bg-[#818cf8]" />
-            <span className="text-sm font-bold text-[#655FEA] dark:text-[#c7d2fe]">
+          <div className="flex items-center gap-2 rounded-xl bg-[var(--accent-light)] px-4 py-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+            <span className="text-sm font-bold text-[var(--accent)]">
               <AnimatedNumber value={completedActivity} /> completed
             </span>
           </div>
@@ -529,14 +532,14 @@ function Analytics() {
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.85fr)]">
 
           {/* Calendar */}
-          <div className="flex min-w-0 flex-col justify-between rounded-2xl bg-[#F8F8FC] p-5 sm:p-6 dark:bg-[#0f172a]">
+          <div className="flex min-w-0 flex-col justify-between rounded-2xl bg-[var(--bg-tertiary)] p-5 sm:p-6">
             <div className="overflow-x-auto pb-2">
               <div className="mx-auto w-fit">
                 <div className="mb-3 grid grid-cols-[repeat(7,40px)] gap-2">
                   {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
                     <span
                       key={day}
-                      className="text-center text-xs font-semibold text-[#8993A5] dark:text-[#94a3b8]"
+                      className="text-center text-xs font-semibold text-[var(--text-secondary)]"
                     >
                       {day}
                     </span>
@@ -559,10 +562,10 @@ function Analytics() {
                       : getHeatColor(count)
 
                     const cellColor = isFuture
-                      ? (isDark ? '#64748b' : '#94a3b8')
+                      ? (isDark ? 'var(--text-secondary)' : 'var(--text-secondary)')
                       : (count >= 3 || (isDark && count >= 1))
                         ? '#FFFFFF'
-                        : (isDark ? '#cbd5e1' : '#596174')
+                        : (isDark ? '#cbd5e1' : 'var(--text-secondary)')
 
                     return (
                       <div
@@ -570,14 +573,14 @@ function Analytics() {
                         title={`${dateString}: ${count} completed tasks`}
                         className={`flex h-10 w-10 items-center justify-center rounded-xl text-xs font-bold transition-all duration-300 ${
                           isToday
-                            ? 'ring-2 ring-[#655FEA] ring-offset-2 dark:ring-[#818cf8] dark:ring-offset-[#0f172a]'
+                            ? 'ring-2 ring-[var(--accent)] ring-offset-2'
                             : 'hover:scale-105'
                         }`}
                         style={{
                           backgroundColor: cellBg,
                           color: cellColor,
                           border: isFuture
-                            ? `1px dashed ${isDark ? '#475569' : '#D9DCE5'}`
+                            ? `1px dashed ${isDark ? '#475569' : 'var(--border-color)'}`
                             : 'none',
                         }}
                       >
@@ -589,7 +592,7 @@ function Analytics() {
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-2 text-xs font-medium text-[#8993A5] dark:text-[#94a3b8]">
+            <div className="mt-6 flex items-center justify-end gap-2 text-xs font-medium text-[var(--text-secondary)]">
               <span>Less</span>
               {[0, 1, 2, 3, 4].map((level) => (
                 <span
@@ -603,22 +606,22 @@ function Analytics() {
           </div>
 
           {/* Quote card */}
-          <div className="relative flex min-h-[240px] flex-col justify-center overflow-hidden rounded-2xl border border-[#E5E1FF] bg-gradient-to-br from-[#F7F6FF] via-[#EFEDFF] to-[#E6E3FF] p-7 sm:p-8 dark:border-[#312e81] dark:from-[#1e1b4b] dark:via-[#26235c] dark:to-[#312e81]">
+          <div className="relative flex min-h-[240px] flex-col justify-center overflow-hidden rounded-2xl border border-[var(--accent-light)] bg-gradient-to-br from-[var(--accent-light)] via-[var(--accent-light)] to-[var(--accent-light)] p-7 sm:p-8">
 
             <div className="absolute -right-12 -top-14 h-48 w-48 rounded-full bg-white/40 dark:bg-white/5" />
-            <div className="absolute -bottom-16 -left-12 h-44 w-44 rounded-full bg-[#D5D1FF]/40 dark:bg-[#818cf8]/10" />
+            <div className="absolute -bottom-16 -left-12 h-44 w-44 rounded-full bg-[var(--accent-light)]/40" />
 
-            <div className="relative mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#655FEA] shadow-sm dark:bg-[#312e81] dark:text-[#c7d2fe]">
+            <div className="relative mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[var(--accent)] shadow-sm">
               <Icon name="sparkles" size={25} />
             </div>
 
-            <p className="relative max-w-md text-xl font-bold leading-relaxed tracking-tight text-[#40378B] sm:text-2xl dark:text-[#e0e7ff]">
+            <p className="relative max-w-md text-xl font-bold leading-relaxed tracking-tight text-[var(--accent)] sm:text-2xl">
               “You don't have to be perfect. You just have to keep showing up.”
             </p>
 
             <div className="relative mt-6 flex items-center gap-3">
-              <span className="h-[2px] w-8 rounded-full bg-[#A9A2F1] dark:bg-[#818cf8]" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8179D8] dark:text-[#a5b4fc]">
+              <span className="h-[2px] w-8 rounded-full bg-[#f6a96c]" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
                 A little progress, every day
               </span>
             </div>
@@ -630,18 +633,18 @@ function Analytics() {
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
 
         {/* Habit podium */}
-        <section className="analytics-card flex flex-col rounded-3xl border border-[#EAECF1] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7 dark:border-[#334155] dark:bg-[#1e293b]">
+        <section className="analytics-card flex flex-col rounded-3xl border border-[var(--border-color)] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7">
           <div className="mb-2">
-            <h2 className="text-xl font-bold tracking-tight text-[#202B40] dark:text-[#f1f5f9]">
+            <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
               Habit podium
             </h2>
-            <p className="mt-1 text-sm text-[#8993A5] dark:text-[#94a3b8]">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Your strongest habit streaks.
             </p>
           </div>
 
           {rankedHabits.length === 0 ? (
-            <div className="flex min-h-[260px] flex-1 items-center justify-center rounded-2xl bg-[#F8F8FC] px-5 text-center text-sm text-[#8993A5] dark:bg-[#0f172a] dark:text-[#94a3b8]">
+            <div className="flex min-h-[260px] flex-1 items-center justify-center rounded-2xl bg-[var(--bg-tertiary)] px-5 text-center text-sm text-[var(--text-secondary)]">
               Your habit streaks will appear here as you build consistency.
             </div>
           ) : (
@@ -659,14 +662,14 @@ function Analytics() {
                     className="flex min-w-0 flex-1 flex-col items-center"
                   >
                     {rank === 1 ? (
-                      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF6DF] text-[#E5A72E] dark:bg-[#facc15]/15 dark:text-[#facc15]">
+                      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF6DF] text-[#E5A72E]">
                         <Icon name="trophy" size={21} />
                       </div>
                     ) : (
                       <div className="mb-2 h-9" />
                     )}
 
-                    <p className="mb-3 w-full truncate px-1 text-center text-sm font-semibold text-[#202B40] dark:text-[#f1f5f9]">
+                    <p className="mb-3 w-full truncate px-1 text-center text-sm font-semibold text-[var(--text-primary)]">
                       {habit.name}
                     </p>
 
@@ -675,7 +678,7 @@ function Analytics() {
                       style={{
                         height: animated ? `${podiumHeights[position]}px` : '0px',
                         backgroundColor: podiumColors[position],
-                        color: position === 1 ? '#FFFFFF' : (isDark ? '#c7d2fe' : '#655FEA'),
+                        color: position === 1 ? '#FFFFFF' : (isDark ? 'var(--accent-light)' : 'var(--accent)'),
                       }}
                     >
                       {animated && (
@@ -688,7 +691,7 @@ function Analytics() {
                       )}
                     </div>
 
-                    <div className="mt-3 text-xs font-bold text-[#8993A5] dark:text-[#94a3b8]">
+                    <div className="mt-3 text-xs font-bold text-[var(--text-secondary)]">
                       {rank === 1 ? '1st place' : rank === 2 ? '2nd place' : '3rd place'}
                     </div>
                   </div>
@@ -698,12 +701,12 @@ function Analytics() {
         </section>
 
         {/* Daily progress */}
-        <section className="analytics-card flex flex-col rounded-3xl border border-[#EAECF1] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7 dark:border-[#334155] dark:bg-[#1e293b]">
+        <section className="analytics-card flex flex-col rounded-3xl border border-[var(--border-color)] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7">
           <div className="mb-2">
-            <h2 className="text-xl font-bold tracking-tight text-[#202B40] dark:text-[#f1f5f9]">
+            <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
               Daily progress
             </h2>
-            <p className="mt-1 text-sm text-[#8993A5] dark:text-[#94a3b8]">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               A breakdown of your tasks.
             </p>
           </div>
@@ -722,12 +725,12 @@ function Analytics() {
             <div className="w-full max-w-[230px]">
               <Legend items={dailyItems} />
 
-              <div className="mt-5 border-t border-[#EAECF1] pt-4 dark:border-[#334155]">
+              <div className="mt-5 border-t border-[var(--border-color)] pt-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#8993A5] dark:text-[#94a3b8]">
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">
                     Total tasks
                   </span>
-                  <strong className="text-xl font-bold text-[#202B40] dark:text-[#f1f5f9]">
+                  <strong className="text-xl font-bold text-[var(--text-primary)]">
                     <AnimatedNumber value={totalTasks} />
                   </strong>
                 </div>
@@ -738,25 +741,25 @@ function Analytics() {
       </div>
 
       {/* Roadmap progress */}
-      <section className="analytics-card rounded-3xl border border-[#EAECF1] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7 dark:border-[#334155] dark:bg-[#1e293b]">
+      <section className="analytics-card rounded-3xl border border-[var(--border-color)] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7">
         <div className="mb-6">
-          <h2 className="text-xl font-bold tracking-tight text-[#202B40] dark:text-[#f1f5f9]">
+          <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
             Roadmap progress
           </h2>
-          <p className="mt-1 text-sm text-[#8993A5] dark:text-[#94a3b8]">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Keep moving towards your bigger goals.
           </p>
         </div>
 
         {roadmaps.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-[#F8F8FC] px-5 py-10 text-center dark:bg-[#0f172a]">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEEDFF] text-[#655FEA] dark:bg-[#312e81] dark:text-[#c7d2fe]">
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-[var(--bg-tertiary)] px-5 py-10 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-light)] text-[var(--accent)]">
               <Icon name="sparkles" size={27} />
             </div>
-            <p className="mt-4 font-semibold text-[#202B40] dark:text-[#f1f5f9]">
+            <p className="mt-4 font-semibold text-[var(--text-primary)]">
               Your next chapter starts with one step.
             </p>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#8993A5] dark:text-[#94a3b8]">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
               {quotes[0]}
             </p>
           </div>
@@ -773,15 +776,15 @@ function Analytics() {
 
               const roadmapItems = [
                 { label: 'Completed', value: completed, color: accentColor },
-                { label: 'Remaining', value: remaining, color: isDark ? '#475569' : '#E5E5F0' },
+                { label: 'Remaining', value: remaining, color: isDark ? '#475569' : 'var(--border-color)' },
               ]
 
               return (
                 <article
                   key={roadmap.roadmapId}
-                  className="rounded-2xl border border-[#EAECF1] bg-[#FCFCFF] p-5 transition-all duration-300 hover:border-[#DAD7FF] hover:shadow-sm sm:p-6 dark:border-[#334155] dark:bg-[#0f172a] dark:hover:border-[#6366f1]"
+                  className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-5 transition-all duration-300 hover:border-[var(--accent-light)] hover:shadow-sm sm:p-6"
                 >
-                  <h3 className="text-base font-bold text-[#202B40] dark:text-[#f1f5f9]">
+                  <h3 className="text-base font-bold text-[var(--text-primary)]">
                     {roadmap.title}
                   </h3>
 
@@ -798,7 +801,7 @@ function Analytics() {
 
                     <div className="w-full max-w-[180px]">
                       <Legend items={roadmapItems} />
-                      <p className="mt-4 text-xs font-medium text-[#8993A5] dark:text-[#94a3b8]">
+                      <p className="mt-4 text-xs font-medium text-[var(--text-secondary)]">
                         {completed} of {total} steps completed
                       </p>
                     </div>
@@ -811,18 +814,18 @@ function Analytics() {
       </section>
 
       {/* Achievements */}
-      <section className="analytics-card rounded-3xl border border-[#EAECF1] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7 dark:border-[#334155] dark:bg-[#1e293b]">
+      <section className="analytics-card rounded-3xl border border-[var(--border-color)] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-[#202B40] dark:text-[#f1f5f9]">
+            <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
               Your achievements
             </h2>
-            <p className="mt-1 text-sm text-[#8993A5] dark:text-[#94a3b8]">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Every milestone deserves to be celebrated.
             </p>
           </div>
 
-          <span className="rounded-xl bg-[#F2F1FF] px-4 py-2.5 text-sm font-bold text-[#655FEA] dark:bg-[#312e81]/60 dark:text-[#c7d2fe]">
+          <span className="rounded-xl bg-[var(--accent-light)] px-4 py-2.5 text-sm font-bold text-[var(--accent)]">
             <AnimatedNumber value={earnedBadges.length} /> / {achievementRules.length} earned
           </span>
         </div>
@@ -834,7 +837,7 @@ function Analytics() {
             return (
               <div
                 key={badge.id}
-                className="flex flex-col items-center rounded-2xl bg-[#FAFAFD] px-3 py-5 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-sm dark:bg-[#0f172a]"
+                className="flex flex-col items-center rounded-2xl bg-[var(--bg-tertiary)] px-3 py-5 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-sm"
                 style={{
                   animation: animated
                     ? `analyticsPop .45s ease ${index * 120}ms both`
@@ -844,18 +847,18 @@ function Analytics() {
                 <div
                   className={`flex h-16 w-16 items-center justify-center rounded-2xl ${
                     unlocked
-                      ? 'bg-[#EEEDFF] text-[#655FEA] dark:bg-[#312e81] dark:text-[#c7d2fe]'
-                      : 'bg-[#F0F1F5] text-[#A7ADBA] dark:bg-[#1e293b] dark:text-[#64748b]'
+                      ? 'bg-[var(--accent-light)] text-[var(--accent)]'
+                      : 'bg-[var(--border-color)] text-[var(--text-secondary)]'
                   }`}
                 >
                   <Icon name={unlocked ? 'trophy' : 'lock'} size={27} />
                 </div>
 
-                <h3 className="mt-4 text-sm font-bold text-[#202B40] dark:text-[#f1f5f9]">
+                <h3 className="mt-4 text-sm font-bold text-[var(--text-primary)]">
                   {badge.title}
                 </h3>
 
-                <p className="mt-1 text-xs leading-relaxed text-[#8993A5] dark:text-[#94a3b8]">
+                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                   {unlocked ? 'Earned' : badge.requirement}
                 </p>
               </div>

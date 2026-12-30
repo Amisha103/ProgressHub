@@ -1,0 +1,23 @@
+.daily-thought { border: none; background: none; padding: 6px 0 0; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.daily-thought span { display: inline-block; animation: rise .5s ease; }
+
+/* Categories as a tidy grid of cards */
+.category-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.category-list li { flex-direction: column; justify-content: center; gap: 8px; padding: 12px 14px; border: 2px solid var(--border-color); border-radius: 12px; font-weight: 700; }
+.category-list input { width: 100%; min-width: 0; }
+.category-actions { flex-wrap: wrap; }
+.category-actions button { padding: 0; font-size: 12px; }
+.category-dropdown { margin-top: 14px; }
+
+.category-dropdown summary {
+  display: inline-block;
+  padding: 9px 16px;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.category-dropdown summary::after { content: " \25BE"; }
+.category-dropdown[open] summary::after { content: " \25B4"; }
+.category-dropdown[open] .category-list { max-height: 260px; overflow-y: auto; }

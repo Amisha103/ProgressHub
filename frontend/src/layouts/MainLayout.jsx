@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Buddy from '../components/common/Buddy'
 import useReminders from '../hooks/useReminders'
 import Sidebar from '../components/common/Sidebar'
 import Header from '../components/common/Header'
@@ -32,6 +33,7 @@ function MainLayout({ children }) {
           {children}
         </main>
       </div>
+      <Buddy />
     </div>
   )
 }

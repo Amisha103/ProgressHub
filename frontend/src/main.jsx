@@ -5,6 +5,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google'
 import './styles/global.css'
 import App from './App.jsx'
 import './styles/ui.css'
+import './styles/theme.css'
 
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'

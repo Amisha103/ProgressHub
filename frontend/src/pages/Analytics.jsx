@@ -1,3 +1,4 @@
+import PodiumReveal from '../components/analytics/PodiumReveal'
 import SummitClimb from '../components/analytics/SummitClimb'
 import { useEffect, useState } from 'react'
 import analyticsService from '../services/analyticsService'
@@ -509,7 +510,7 @@ function Analytics() {
       </div>
 
       {/* Activity section */}
-      <section className="analytics-card overflow-hidden rounded-3xl border border-[var(--border-color)] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7">
+      <section data-period={period} className="analytics-card activity-section overflow-hidden rounded-3xl border border-[var(--border-color)] bg-white p-5 shadow-[0_4px_20px_rgba(32,43,64,0.04)] sm:p-7">
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -529,10 +530,10 @@ function Analytics() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.85fr)]">
+        <div className="activity-grid grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.85fr)]">
 
           {/* Calendar */}
-          <div className="flex min-w-0 flex-col justify-between rounded-2xl bg-[var(--bg-tertiary)] p-5 sm:p-6">
+          <div className="cloud-box flex min-w-0 flex-col justify-between rounded-2xl bg-[var(--bg-tertiary)] p-5 sm:p-6">
             <div className="overflow-x-auto pb-2">
               <div className="mx-auto w-fit">
                 <div className="mb-3 grid grid-cols-[repeat(7,40px)] gap-2">
@@ -606,7 +607,7 @@ function Analytics() {
           </div>
 
           {/* Quote card */}
-          <div className="relative flex min-h-[240px] flex-col justify-center overflow-hidden rounded-2xl border border-[var(--accent-light)] bg-gradient-to-br from-[var(--accent-light)] via-[var(--accent-light)] to-[var(--accent-light)] p-7 sm:p-8">
+          <div className="cloud-box relative flex min-h-[200px] flex-col justify-center overflow-hidden rounded-2xl border border-[var(--accent-light)] bg-gradient-to-br from-[var(--accent-light)] via-[var(--accent-light)] to-[var(--accent-light)] p-7 sm:p-8">
 
             <div className="absolute -right-12 -top-14 h-48 w-48 rounded-full bg-white/40 dark:bg-white/5" />
             <div className="absolute -bottom-16 -left-12 h-44 w-44 rounded-full bg-[var(--accent-light)]/40" />
@@ -642,6 +643,7 @@ function Analytics() {
               Your strongest habit streaks.
             </p>
           </div>
+          <PodiumReveal habits={rankedHabits} />
 
           {rankedHabits.length === 0 ? (
             <div className="flex min-h-[260px] flex-1 items-center justify-center rounded-2xl bg-[var(--bg-tertiary)] px-5 text-center text-sm text-[var(--text-secondary)]">

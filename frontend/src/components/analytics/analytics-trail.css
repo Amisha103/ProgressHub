@@ -1,30 +1,62 @@
-.summit { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 16px; align-items: end; overflow: hidden; border-radius: 22px; background: #12372f; color: #e6eee4; }
-.summit-text { align-self: center; padding: 24px; }
-.summit-text h2 { margin: 0; color: #ffc53d; font-size: 28px; }
-.summit-number { margin: 4px 0; font: 800 56px/1 'Bricolage Grotesque', sans-serif; }
-.summit button { margin-top: 14px; padding: 10px 18px; border: none; border-radius: 12px; background: #ff5a1f; color: #10231e; font-weight: 700; box-shadow: 0 4px 0 #a83608; cursor: pointer; }
-.summit svg { display: block; width: 100%; }
-.summit-sun { fill: #ffc53d; animation: sunrise 1.6s ease both; }
-.summit-back { fill: #1d5246; }
-.summit-front { fill: #2f6f5e; }
-.summit-trail { fill: none; stroke: #e6eee4; stroke-width: 3; stroke-dasharray: 8 8; animation: march 1.2s linear infinite; }
-.flag path { fill: #748c84; stroke: #e6eee4; stroke-width: 2; }
-.flag.reached path { fill: #ff5a1f; animation: wave 1.4s ease-in-out infinite alternate; }
-.climber { transition: transform 1.8s cubic-bezier(.3, .7, .3, 1); }
-.climber > circle:first-child { fill: #ffc53d; stroke: #fff; stroke-width: 2; }
+/* Mountain */
+.summit { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; overflow: hidden; border-radius: 24px; background: #12372f; color: #e6eee4; }
+.summit-text { align-self: center; padding: 20px; font-size: 14px; }
+.summit-text h2 { margin: 0; color: #ffc53d; font-size: 19px; }
+.summit-number { margin: 2px 0 6px; font: 800 36px/1 'Bricolage Grotesque', sans-serif; }
+.summit button, .reveal button { margin-top: 10px; padding: 9px 16px; border: none; border-radius: 20px; background: #ff5a1f; color: #10231e; font-weight: 700; cursor: pointer; }
+.summit svg { display: block; width: 100%; height: 250px; }
+.summit-trail { fill: none; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 6 6; animation: march 1.2s linear infinite; }
+.flag { fill: #d8d8d8; stroke: #222; stroke-width: 1; }
+.flag.reached { fill: #ff5a1f; }
+.climber { transition: transform 2.4s cubic-bezier(.35, .6, .35, 1); }
+.hiker { fill: #15161c; animation: step .5s ease-in-out infinite alternate; }
 
-/* Cards in the same map style, with even spacing */
-.analytics-card { border: 2px solid var(--border-color) !important; border-radius: 16px !important; background: var(--bg-secondary) !important; box-shadow: var(--shadow) !important; transition: transform .25s; }
-.analytics-card:hover { transform: translateY(-3px); }
-div:has(> .summit) { gap: 18px; }
-div:has(> .analytics-card) { gap: 18px; }
-
-@supports (animation-timeline: view()) {
-  .analytics-card { animation: reveal linear both !important; animation-timeline: view() !important; animation-range: entry 0% entry 35% !important; }
+/* Cloud-shaped cards, each floating on its own */
+.analytics-card:not(.activity-section), .cloud-box {
+  position: relative; isolation: isolate; overflow: visible !important; margin-top: 26px;
+  border: none !important; border-radius: 44px !important; background: var(--bg-secondary) !important; box-shadow: none !important;
+  filter: drop-shadow(0 6px 10px rgba(18, 55, 47, .18)); animation: float 7s ease-in-out infinite alternate !important;
 }
-@keyframes reveal { from { opacity: .2; scale: .95; } to { opacity: 1; scale: 1; } }
-@keyframes march { to { stroke-dashoffset: -16; } }
-@keyframes sunrise { from { transform: translateY(60px); opacity: 0; } }
-@keyframes wave { to { transform: translateY(-3px); } }
-@media (max-width: 700px) { .summit { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .summit *, .analytics-card { animation: none !important; transition: none !important; } }
+.analytics-card:not(.activity-section)::before, .analytics-card:not(.activity-section)::after, .cloud-box::before, .cloud-box::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 50%; background: var(--bg-secondary); pointer-events: none;
+}
+.analytics-card:not(.activity-section)::before, .cloud-box::before { width: 120px; height: 90px; top: -34px; left: 12%; }
+.analytics-card:not(.activity-section)::after, .cloud-box::after { width: 80px; height: 64px; top: -24px; left: calc(12% + 85px); }
+.analytics-card:not(.activity-section):nth-child(even), .cloud-box:nth-child(even) { animation-delay: -3.5s !important; }
+/* Hover only pauses the drift, so nothing jumps or flickers */
+.analytics-card:hover, .cloud-box:hover { animation-play-state: paused !important; }
+.task-item:hover, .habit-card:hover, .schedule-card:hover, .steppie-step:hover, .settings-card:hover,
+.schedule-group .schedule-list-card:hover, .history-task-card:hover { transform: none !important; }
+
+/* Activity: two separate clouds, sized to the period */
+.activity-section { border: none !important; background: none !important; box-shadow: none !important; padding: 0 !important; animation: none !important; }
+.activity-section .cloud-box { border-radius: 36px !important; padding: 20px !important; }
+.activity-section[data-period="Weekly"] .activity-grid { grid-template-columns: max-content 1fr; }
+.activity-section[data-period="Weekly"] .cloud-box { min-height: 0; }
+.activity-grid { align-items: start; gap: 24px; }
+div:has(> .analytics-card) { gap: 20px; }
+
+/* Smaller, calmer type */
+.analytics-card h2 { font-size: 17px; }
+.analytics-card p { font-size: 13px; line-height: 1.5; }
+.analytics-card .text-3xl, .analytics-card .text-4xl { font-size: 22px; }
+.analytics-card .p-7, .analytics-card.p-5 { padding: 20px; }
+
+/* Habit reveal */
+.reveal { position: absolute; inset: 78px 12px 12px; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-radius: 28px; background: var(--bg-secondary); text-align: center; }
+.radar { width: 90px; height: 90px; border: 3px solid #2f8fce; border-radius: 50%; background: conic-gradient(rgba(47,143,206,.7), transparent 40%); animation: spin 1s linear infinite; }
+.scan-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.scan-names span { padding: 3px 10px; border-radius: 12px; background: var(--accent-light); font-size: 12px; animation: blinkname .9s ease-in-out infinite alternate; }
+.boom { animation: boom .6s cubic-bezier(.2, 1.8, .4, 1); }
+.boom-cup { display: block; font-size: 56px; }
+.boom strong { font-size: 19px; }
+
+@keyframes float { from { translate: 0 -4px; } to { translate: 0 6px; } }
+@keyframes march { to { stroke-dashoffset: -12; } }
+@keyframes step { to { translate: 0 -2px; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes blinkname { from { opacity: .25; } to { opacity: 1; } }
+@keyframes boom { from { opacity: 0; scale: .2; } }
+@media (max-width: 700px) { .summit { grid-template-columns: 1fr; } .activity-section[data-period="Weekly"] .activity-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .summit *, .analytics-card, .cloud-box, .radar, .scan-names span, .hiker { animation: none !important; transition: none !important; } }
+.buddy { scale: .7; transform-origin: bottom right; right: 10px; bottom: 10px; }

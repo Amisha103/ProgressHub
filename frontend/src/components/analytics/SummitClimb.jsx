@@ -1,88 +1,81 @@
 import { useEffect, useState } from 'react'
 import './analytics-trail.css'
 
-// Points along the trail, from base camp to the summit
-const PATH = [[30, 190], [110, 160], [170, 168], [250, 112], [315, 122], [400, 34]]
-// Each headline says how far along you are
-const HEADLINES = ['Just getting started', 'A quarter done', 'Halfway there', 'Almost finished', 'Everything done!']
+const PATH = [[20, 205], [95, 188], [150, 192], [215, 150], [265, 155], [330, 100], [385, 46]]
+const HEADLINES = ['Just getting started', 'Over a quarter done', 'Past halfway', 'Almost finished', 'Summit reached!']
 
 function pointAt(percent) {
   const position = (percent / 100) * (PATH.length - 1)
   const i = Math.min(Math.floor(position), PATH.length - 2)
   const t = position - i
-  const [x1, y1] = PATH[i]
-  const [x2, y2] = PATH[i + 1]
-  return [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]
-}
-
-// A short tune made in the browser, so no audio file is needed
-function playTune() {
-  const audio = new AudioContext()
-  ;[523, 659, 784, 1047].forEach((frequency, i) => {
-    const tone = audio.createOscillator()
-    const volume = audio.createGain()
-    const start = audio.currentTime + i * 0.13
-    tone.frequency.value = frequency
-    volume.gain.setValueAtTime(0.12, start)
-    volume.gain.exponentialRampToValueAtTime(0.001, start + 0.3)
-    tone.connect(volume).connect(audio.destination)
-    tone.start(start)
-    tone.stop(start + 0.3)
-  })
-  setTimeout(() => audio.close(), 1200)
+  return [0, 1].map((k) => PATH[i][k] + (PATH[i + 1][k] - PATH[i][k]) * t)
 }
 
 function SummitClimb({ done = 0, total = 0 }) {
   const percent = total ? Math.min(100, Math.round((done / total) * 100)) : 0
   const [shown, setShown] = useState(0)
+  const [replay, setReplay] = useState(0)
+  const [photo, setPhoto] = useState(false)
+
+  // Use a real photo if frontend/public/mountain.jpg exists
+  useEffect(() => {
+    const image = new Image()
+    image.onload = () => setPhoto(true)
+    image.src = '/mountain.jpg'
+  }, [])
 
   useEffect(() => {
-    const timer = setTimeout(() => setShown(percent), 250)
+    const timer = setTimeout(() => setShown(percent), 300)
     return () => clearTimeout(timer)
-  }, [percent, shown === 0])
+  }, [percent, replay])
 
   const [x, y] = pointAt(shown)
-  const headline = HEADLINES[Math.floor(percent / 25)]
-  const nextFlag = Math.floor(percent / 25) * 25 + 25
-  const toFlag = Math.ceil((nextFlag / 100) * total) - done
+
   return (
     <section className="summit">
-      {[1, 2, 3].map((n) => <span key={n} className={`cloud cloud-${n}`} aria-hidden="true" />)}
       <div className="summit-text">
-        <h2>{headline}</h2>
+        <h2>{HEADLINES[Math.floor(percent / 25)]}</h2>
         <p className="summit-number">{percent}%</p>
-        {total === 0 ? (
-          <p>No tasks in this period yet. Add one to start climbing.</p>
-        ) : (
-          <p>
-            You finished <strong>{done} of {total}</strong> tasks.
-            {percent < 100 && ` Finish ${toFlag} more to raise the ${nextFlag}% flag.`}
-          </p>
-        )}
-        <p className="summit-hint">The mountain is your task list. Each flag is another quarter done.</p>
-        <button type="button" onClick={() => { setShown(0); playTune() }}>
-          Replay my climb
+        <p>{total ? `${done} of ${total} tasks done. Each flag is a quarter of the way.` : 'Add a task to start climbing.'}</p>
+        <button type="button" onClick={() => { setShown(0); setReplay((n) => n + 1) }}>
+          Replay climb
         </button>
       </div>
 
-      <svg viewBox="0 0 440 210" role="img" aria-label={`${percent}% of the way to the summit`}>
-        <circle className="summit-sun" cx="80" cy="45" r="22" />
-        <path className="summit-back" d="M0 210 130 80 240 210Z" />
-        <path className="summit-front" d="M0 210 250 100 315 118 400 24 440 80V210Z" />
+      <svg viewBox="0 0 440 230" preserveAspectRatio="xMidYMid slice" role="img"
+        aria-label={`Hiker ${percent}% of the way up the mountain`}>
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#5b8fc7" /><stop offset=".65" stopColor="#f3c9a0" /><stop offset="1" stopColor="#ffe6bd" />
+          </linearGradient>
+          <linearGradient id="rock" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#8d8a93" /><stop offset=".5" stopColor="#5a5866" /><stop offset="1" stopColor="#2f3142" />
+          </linearGradient>
+        </defs>
+        {photo ? (
+          <image href="/mountain.jpg" width="440" height="230" preserveAspectRatio="xMidYMid slice" />
+        ) : (
+          <>
+            <rect width="440" height="230" fill="url(#sky)" />
+            <path d="M0 160 55 108 82 124 130 70 165 112 215 92 270 150V230H0Z" fill="#8e9bb8" opacity=".75" />
+            <path d="M110 230 205 140 232 148 290 92 318 100 385 34 408 62 424 58 440 82V230Z" fill="url(#rock)" />
+            <path d="M385 34 408 62 424 58 440 82 418 76 408 92 396 68 380 84 374 66 352 68Z" fill="#f6f8fc" />
+            <path d="M0 215 60 188 118 204 180 176 260 198 340 182 440 205V230H0Z" fill="#2c4a3b" />
+          </>
+        )}
         <polyline className="summit-trail" points={PATH.join(' ')} />
         {[25, 50, 75, 100].map((mark) => {
           const [fx, fy] = pointAt(mark)
-          return (
-            <g key={mark} className={percent >= mark ? 'flag reached' : 'flag'}>
-              <path d={`M${fx} ${fy}v-22l15 6-15 6`} />
-            </g>
-          )
+          return <path key={mark} className={percent >= mark ? 'flag reached' : 'flag'} d={`M${fx} ${fy}v-22l15 5-15 6`} />
         })}
         <g className="climber" style={{ transform: `translate(${x}px, ${y}px)` }}>
-          <circle r="11" />
-          <circle cx="-3.5" cy="-2" r="1.8" fill="#10312a" />
-          <circle cx="3.5" cy="-2" r="1.8" fill="#10312a" />
-          <path d="M-4 3q4 4 8 0" fill="none" stroke="#10312a" strokeWidth="1.6" />
+          <g className="hiker">
+            <circle cx="3" cy="-31" r="4.5" />
+            <path d="M-7-27q-5 2-4 11l6 3 3-13Z" fill="#c2410c" />
+            <path d="M0-26 6-25 4-11-3-12Z" />
+            <path d="M-1-13-7-4-8 1-4 1-3-3 3-10 6-4 6 1 10 1 9-6 4-13Z" />
+            <path d="M5-22 11-15M11-17 15 1" fill="none" stroke="#111" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
         </g>
       </svg>
     </section>

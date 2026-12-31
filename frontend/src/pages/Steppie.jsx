@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+import { getState, subscribe, update } from '../components/steppie/chatStore'
 import shortTitle from '../utils/shortTitle'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -29,7 +31,6 @@ function Steppie() {
   const [selectedRoadmap, setSelectedRoadmap] = useState(null)
 
   const [loading, setLoading] = useState(true)
-  const [generating, setGenerating] = useState(false)
   const [schedule, setSchedule] = useState(defaultSchedule)
   const [scheduling, setScheduling] = useState(false)
   const [checkingSchedule, setCheckingSchedule] = useState(false)
@@ -100,27 +101,18 @@ function Steppie() {
     }
   }
 
-  const handleGenerate = async (goal, messages, material) => {
-    try {
-      setGenerating(true)
-      setError('')
-      setScheduleMessage('')
+  // Show a roadmap that finished generating, even if it did so while you were away
+  const { lastRoadmap } = useSyncExternalStore(subscribe, getState)
 
-      const newRoadmap = await steppieService.generateRoadmap(goal, messages, material)
-
-      setRoadmaps((previous) => [newRoadmap, ...previous])
-      setSelectedRoadmap(newRoadmap)
-      return true
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        'Unable to generate your roadmap. Please try again.'
-      )
-      return false
-    } finally {
-      setGenerating(false)
-    }
-  }
+  useEffect(() => {
+    if (!lastRoadmap) return
+    setRoadmaps((previous) => [
+      lastRoadmap,
+      ...previous.filter((item) => item.id !== lastRoadmap.id),
+    ])
+    setSelectedRoadmap(lastRoadmap)
+    update({ lastRoadmap: null })
+  }, [lastRoadmap])
 
   const handleScheduleRoadmap = async () => {
     if (!selectedRoadmap) return
@@ -420,7 +412,7 @@ function Steppie() {
             We'll turn your goal into a practical roadmap.
           </p>
 
-          <SteppieChat onGenerate={handleGenerate} generating={generating} />
+          <SteppieChat />
         </div>
       </section>
 

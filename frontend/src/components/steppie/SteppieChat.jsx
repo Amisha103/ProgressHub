@@ -1,17 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Send, Sparkles } from 'lucide-react'
-import steppieService from '../../services/steppieService'
+import { useAuth } from '../../context/AuthContext'
+import { generate, getState, send, setOwner, subscribe, update } from './chatStore'
 import StudyMaterial from './StudyMaterial'
 
 const GREETING = 'Hi! What do you want to learn? Tell me what you already know, your weak topics and your time, or just type a goal and click Generate roadmap.'
 
-function SteppieChat({ onGenerate, generating }) {
-  const [messages, setMessages] = useState([])
-  const [text, setText] = useState('')
-  const [material, setMaterial] = useState('')
-  const [showUpload, setShowUpload] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState('')
+function SteppieChat() {
+  const { user } = useAuth()
+  const { messages, text, material, showUpload, sending, generating, error } =
+    useSyncExternalStore(subscribe, getState)
+
+  useEffect(() => setOwner(user?.email), [user?.email])
 
   const busy = sending || generating
   const typed = text.trim()
@@ -23,33 +23,17 @@ function SteppieChat({ onGenerate, generating }) {
     list.find((message) => message.role === 'user')?.text.slice(0, 500) ||
     (material.trim() ? 'Study roadmap from my document' : '')
 
-  const send = async (event) => {
+  const handleSend = (event) => {
     event.preventDefault()
     if (!typed || busy) return
 
     const next = conversation()
-    setMessages(next)
-    setText('')
-    try {
-      setSending(true)
-      setError('')
-      const reply = await steppieService.chat(goalFrom(next), next)
-      setMessages([...next, { role: 'assistant', text: reply }])
-    } catch (err) {
-      setError(err.response?.data?.message || 'Steppie could not reply. Please try again.')
-    } finally {
-      setSending(false)
-    }
+    send(next, goalFrom(next))
   }
 
-  const generate = async () => {
+  const handleGenerate = () => {
     const list = conversation()
-    if (await onGenerate(goalFrom(list), list, material)) {
-      setMessages([])
-      setText('')
-      setMaterial('')
-      setShowUpload(false)
-    }
+    generate(list, goalFrom(list))
   }
 
   return (
@@ -70,7 +54,7 @@ function SteppieChat({ onGenerate, generating }) {
 
       {error && <p role="alert">{error}</p>}
 
-      <form className="steppie-chat-form" onSubmit={send}>
+      <form className="steppie-chat-form" onSubmit={handleSend}>
         <input
           name="message"
           aria-label="Message Steppie"
@@ -78,7 +62,7 @@ function SteppieChat({ onGenerate, generating }) {
           maxLength={2000}
           value={text}
           disabled={generating}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => update({ text: event.target.value })}
         />
         <button type="submit" className="chat-send" disabled={busy || !typed}>
           <Send size={16} /> Send
@@ -86,7 +70,7 @@ function SteppieChat({ onGenerate, generating }) {
         <button
           type="button"
           className="chat-generate"
-          onClick={generate}
+          onClick={handleGenerate}
           disabled={busy || !goalFrom(conversation())}
         >
           <Sparkles size={16} /> {generating ? 'Generating...' : 'Generate roadmap'}
@@ -95,13 +79,13 @@ function SteppieChat({ onGenerate, generating }) {
 
       <p className="steppie-upload-hint">
         Want to use your syllabus or notes?{' '}
-        <button type="button" onClick={() => setShowUpload(!showUpload)}>
+        <button type="button" onClick={() => update({ showUpload: !showUpload })}>
           {showUpload ? 'Hide upload' : 'Click here to upload'}
         </button>
         {material && !showUpload && ' (document added)'}
       </p>
 
-      {showUpload && <StudyMaterial value={material} onChange={setMaterial} />}
+      {showUpload && <StudyMaterial value={material} onChange={(value) => update({ material: value })} />}
     </div>
   )
 }

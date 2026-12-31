@@ -1,3 +1,4 @@
+![ProgressHub](docs/banner.svg)
 # 🏔️ ProgressHub
 
 **Turn big goals into small daily steps.**

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Clock, Check, ChevronDown, GripVertical } from 'lucide-react'
-
+import HabitStreak from './HabitStreak'
 function TaskItem({ task, onToggle, onMove, onDelete, disabled = false, dragProps }) {
   const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -31,6 +31,9 @@ function TaskItem({ task, onToggle, onMove, onDelete, disabled = false, dragProp
           <span className="task-title">{task.title}</span>
           {details && <ChevronDown size={15} className={open ? 'turned' : ''} />}
         </button>
+        {task.habitId && (
+  <HabitStreak habitId={task.habitId} status={task.status} />
+)}
         {task.startTime && (
           <span className="task-time">
             <Clock size={13} />

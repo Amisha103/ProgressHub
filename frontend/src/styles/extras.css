@@ -21,3 +21,33 @@
 .category-dropdown summary::after { content: " \25BE"; }
 .category-dropdown[open] summary::after { content: " \25B4"; }
 .category-dropdown[open] .category-list { max-height: 260px; overflow-y: auto; }
+/* Habit menu: keep it above the other habit cards */
+.habit-card { animation: none !important; }
+.habit-card:focus-within { position: relative; z-index: 20; }
+
+/* Mountain: show the whole picture, including the top flag */
+.summit svg {
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: 440 / 230;
+}
+.habit-streak {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+/* Streak sits beside the habit name */
+.task-details {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.task-notes { width: 100%; }

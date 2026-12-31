@@ -1,3 +1,4 @@
+![ProgressHub](docs/banner.svg)
 # ProgressHub 🚀
 
 **ProgressHub** is a productivity and habit-tracking application designed to help users build consistent routines, manage daily tasks, and track their personal progress.

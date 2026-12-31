@@ -1,194 +1,143 @@
-# ProgressHub 🚀
+# 🏔️ ProgressHub
 
-**ProgressHub** is a productivity and habit-tracking application designed to help users build consistent routines, manage daily tasks, and track their personal progress.
+**Turn big goals into small daily steps.**
 
-The application provides a centralized space to organize habits, manage daily activities, and stay focused on personal goals.
+ProgressHub is a habit tracker and AI study planner. Tell **Steppie**, the built-in AI coach, what you want to learn, and get a roadmap you can schedule, track and finish.
 
-## 🌐 Live Demo
+🔗 **[Try the live app](https://progresshub-frontend-one.vercel.app)** *(the free backend may take a minute or two to wake up)*
 
-- **Frontend:** https://progresshub-frontend-one.vercel.app
-- **Backend API:** https://progresshub-7b5q.onrender.com
+---
 
-## ✨ Features
+## ✨ What you can do
 
-- **User Authentication:** Secure user registration and login.
-- **JWT Authentication:** Token-based authentication with refresh sessions.
-- **Habit Management:** Create and manage personal habits.
-- **Category Management:** Organize habits using categories.
-- **Daily Task Tracking:** View and manage daily tasks.
-- **Progress Tracking:** Keep track of daily task completion and consistency.
+| | Feature | What it does |
+|---|---|---|
+| ✅ | **Habits and schedules** | Repeating habits with streaks, plus one-time tasks |
+| 🤖 | **Steppie AI** | Chat about your level and weak topics, then generate a roadmap |
+| 📄 | **Your own material** | Add a syllabus or notes (text or PDF) and the roadmap follows it |
+| 🗓️ | **Smart scheduling** | Pick a start date and study days |
+| 🔁 | **Missed schedules** | Move them to today or delete them |
+| 📊 | **Analytics** | Activity calendar, habit podium and a mountain-climb progress view |
+| 🎮 | **Gamification** | Earn XP, level up and get cheered on by a buddy |
+| 🔔 | **Reminders** | Browser notifications while the app is open |
+| 📅 | **Google Calendar** | Sync upcoming schedules |
+| 🌗 | **Light and dark themes** | A trail-map design |
 
-## 🛠️ Tech Stack
+---
 
-### Frontend
-- React
-- Vite
-- Tailwind CSS
-- JavaScript
+## 🧠 How Steppie uses your material (RAG)
 
-### Backend
-- Java 21
-- Spring Boot
-- Spring Security
-- Spring Data JPA
-- JWT Authentication
-- Maven
-
-### Database
-- PostgreSQL
-- Neon Database
-- Flyway Database Migrations
-
-### Deployment
-- Vercel – Frontend hosting
-- Render – Backend hosting
-- Neon – Database hosting
-
-## 📁 Project Structure
-
-```text
-ProgressHub/
-│
-├── frontend/
-│   ├── src/
-│   │   ├── services/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   └── ...
-│   ├── public/
-│   ├── package.json
-│   └── vite.config.js
-│
-├── backend/
-│   ├── src/
-│   │   └── main/
-│   │       ├── java/
-│   │       └── resources/
-│   ├── pom.xml
-│   └── Dockerfile
-│
-└── README.md
+```mermaid
+flowchart LR
+    A[Your text or PDF] --> B[Split into chunks]
+    B --> C[Create embeddings]
+    C --> D[(PostgreSQL + pgvector)]
+    E[Your goal and chat] --> F[Find closest chunks]
+    D --> F
+    F --> G[Gemini]
+    G --> H[Roadmap]
 ```
 
-## ⚙️ Getting Started
+Uploading material is optional. Without it, Steppie builds the roadmap from your goal and chat.
 
-Follow these instructions to run ProgressHub locally.
+---
 
-### Prerequisites
+## 🛠️ Tech stack
 
-Make sure you have installed:
+| Layer | Tools |
+|---|---|
+| Frontend | React 19, Vite, React Router, Axios |
+| Backend | Java 21, Spring Boot 4, Spring Security, JPA, Flyway |
+| Database | PostgreSQL (Neon) with pgvector |
+| AI | Google Gemini |
+| Login | JWT, refresh cookies, Google Sign-In |
+| DevOps | GitHub Actions, Docker, Render, Vercel |
 
-- Node.js and npm
-- Java 21
-- PostgreSQL
-- Git
+```
+React app  ──REST──▶  Spring Boot API  ──▶  PostgreSQL
+                           │
+                           └──▶  Gemini and Google Calendar
+```
 
-### 1. Clone the Repository
+---
+
+## 🚀 Run it locally
+
+**You need:** Java 21, Node.js 22, and PostgreSQL with the `pgvector` extension.
+
+### 1. Clone
 
 ```bash
 git clone https://github.com/Amisha103/ProgressHub.git
 cd ProgressHub
 ```
 
-### 2. Set Up the Frontend
+### 2. Backend
 
-Navigate to the frontend directory:
+Set these environment variables:
 
-```bash
-cd frontend
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Create a `.env` file inside the `frontend` directory:
-
-```env
-VITE_API_BASE_URL=http://localhost:8080/api
-```
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-The frontend will usually be available at:
-
-```text
-http://localhost:5173
-```
-
-### 3. Set Up the Backend
-
-Open another terminal and navigate to the backend directory:
+| Variable | Value |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/progresshub` |
+| `DB_USERNAME`, `DB_PASSWORD` | Your database login |
+| `JWT_SECRET` | A random string of 32+ characters |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From Google Cloud Console |
+| `GOOGLE_REDIRECT_URI` | `http://localhost:8080/api/calendar/oauth/callback` |
+| `GOOGLE_TOKEN_ENCRYPTION_KEY` | A Base64-encoded 32-byte key (`openssl rand -base64 32`) |
+| `FRONTEND_ORIGIN` | `http://localhost:5173` |
+| `GEMINI_API_KEY` | From Google AI Studio |
 
 ```bash
 cd backend
-```
-
-Configure the following environment variables:
-
-| Variable | Description |
-|---|---|
-| `DB_URL` | PostgreSQL JDBC connection URL |
-| `DB_USERNAME` | PostgreSQL database username |
-| `DB_PASSWORD` | PostgreSQL database password |
-| `JWT_SECRET` | Secret key used for JWT signing |
-
-The backend uses Flyway to manage database migrations.
-
-Build and run the backend:
-
-**Windows:**
-
-```bash
-.\mvnw.cmd spring-boot:run
-```
-
-**macOS / Linux:**
-
-```bash
 ./mvnw spring-boot:run
 ```
 
-The backend will run on:
+### 3. Frontend
 
-```text
-http://localhost:8080
+Create `frontend/.env.local`:
+
+```
+VITE_API_BASE_URL=http://localhost:8080/api
+VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ```
 
-## 🔐 Environment Variables
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-Never commit passwords, database credentials, JWT secrets, or other sensitive environment variables to GitHub.
-
-For production deployment, configure environment variables through the hosting platforms:
-
-- Vercel – Frontend environment variables
-- Render – Backend environment variables
-- Neon – PostgreSQL database credentials
-
-## 🚀 Deployment
-
-ProgressHub is deployed using:
-
-| Component | Platform |
-|---|---|
-| Frontend | Vercel |
-| Backend | Render |
-| Database | Neon PostgreSQL |
-
-## 🎯 Project Goal
-
-The goal of ProgressHub is to make personal productivity more structured by helping users develop habits, manage daily responsibilities, and monitor their progress over time.
-
-## 👩‍💻 Author
-
-Developed as a full-stack web application project.
+Open **http://localhost:5173**.
 
 ---
 
-**ProgressHub – Build habits. Track progress. Keep growing.**
+## 📁 Project structure
+
+```
+ProgressHub
+├── backend
+│   └── src/main
+│       ├── java/com/progresshub   # auth, habit, task, roadmap, steppie, calendar
+│       └── resources/db/migration # Flyway migrations
+├── frontend
+│   └── src                        # pages, components, services, styles
+└── .github/workflows              # CI/CD pipeline
+```
+
+---
+
+## 🔄 CI/CD
+
+Every push and pull request lints and builds the frontend and tests the backend. A push to `main` that passes can trigger a Render deploy through the `RENDER_DEPLOY_HOOK_URL` secret. Vercel deploys the frontend from GitHub.
+
+---
+
+## 🗺️ Ideas for later
+
+- Reminders when the app is closed
+- View and restore archived habits
+- Better mobile experience
+
+---
+
+Made with ☕ by [Amisha](https://github.com/Amisha103)

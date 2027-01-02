@@ -47,6 +47,7 @@ function HabitForm({ initialData, categories = [], onSubmit, onClose }) {
 
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [remind, setRemind] = useState(Boolean(initialData?.startTime))
 
   useEffect(() => {
     if (initialData) {
@@ -133,11 +134,7 @@ icon: initialData?.icon ?? null,
 color: initialData?.color ?? null,
       endDate: formData.endDate || null,
       startTime: formData.startTime || null,
-      reminderMinutesBefore:
-        formData.reminderMinutesBefore !== '' &&
-        formData.reminderMinutesBefore !== null
-          ? Number(formData.reminderMinutesBefore)
-          : null,
+      reminderMinutesBefore: formData.startTime ? 0 : null,
       scheduledDays: formData.scheduledDays,
     }
 
@@ -196,17 +193,6 @@ color: initialData?.color ?? null,
             />
           </div>
 
-          <div className="habit-form-field">
-            <label htmlFor="habit-description">Description</label>
-            <textarea
-              id="habit-description"
-              name="description"
-              placeholder="Describe your habit..."
-              value={formData.description}
-              onChange={handleChange}
-              rows={3}
-            />
-          </div>
 
           <div className="habit-form-field">
             <label htmlFor="habit-category">Category</label>
@@ -254,43 +240,34 @@ color: initialData?.color ?? null,
             </p>
           </div>
 
-          <div className="habit-form-field">
-            <label htmlFor="habit-end-date">End date (optional)</label>
-            <input
-              id="habit-end-date"
-              name="endDate"
-              type="date"
-              value={formData.endDate}
-              min={getTodayDate()}
-              onChange={handleChange}
-            />
-          </div>
 
           <div className="habit-form-field">
-            <label htmlFor="habit-start-time">Reminder time</label>
-            <input
-              id="habit-start-time"
-              name="startTime"
-              type="time"
-              value={formData.startTime}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="habit-form-field">
-            <label htmlFor="habit-reminder">
-              Reminder before (minutes)
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={remind}
+                onChange={(event) => {
+                  setRemind(event.target.checked)
+                  setFormData((data) => ({
+                    ...data,
+                    startTime: event.target.checked ? data.startTime || '09:00' : '',
+                  }))
+                }}
+              />
+              Remind me
             </label>
-            <input
-              id="habit-reminder"
-              name="reminderMinutesBefore"
-              type="number"
-              min="0"
-              max="32767"
-              value={formData.reminderMinutesBefore}
-              onChange={handleChange}
-            />
+            {remind && (
+              <input
+                name="startTime"
+                type="time"
+                aria-label="Reminder time"
+                value={formData.startTime}
+                onChange={handleChange}
+                required
+              />
+            )}
           </div>
+
 
           {error && (
             <div className="auth-error" role="alert">

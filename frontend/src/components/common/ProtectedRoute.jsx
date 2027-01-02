@@ -1,4 +1,5 @@
 
+import Loader from './Loader'
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
@@ -9,7 +10,7 @@ function ProtectedRoute() {
     return (
       <div className="app-loading">
         <div className="loading-spinner" />
-        <p>Preparing your ProgressHub...</p>
+        <Loader label="Starting ProgressHub" />
       </div>
     )
   }

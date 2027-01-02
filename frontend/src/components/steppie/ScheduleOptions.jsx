@@ -16,6 +16,8 @@ function ScheduleOptions({ value, onChange }) {
   }
 
   return (
+    <details className="schedule-more">
+      <summary>Change start date and days</summary>
     <div className="schedule-options">
       <label>
         Start date{' '}
@@ -39,6 +41,7 @@ function ScheduleOptions({ value, onChange }) {
         ))}
       </div>
     </div>
+    </details>
   )
 }
 

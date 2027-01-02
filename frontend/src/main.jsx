@@ -7,6 +7,7 @@ import App from './App.jsx'
 import './styles/ui.css'
 import './styles/theme.css'
 import './styles/extras.css'
+import './styles/mobile.css'
 
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'

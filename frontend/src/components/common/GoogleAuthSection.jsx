@@ -48,7 +48,7 @@ function GoogleAuthSection({
           onError={() =>
             onError?.('Google sign-in was cancelled or failed.')
           }
-          width="360"
+          width={String(Math.min(360, window.innerWidth - 96))}
           shape="rectangular"
           theme="outline"
           size="large"

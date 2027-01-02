@@ -16,6 +16,7 @@ public class SteppieChatController {
 
     @PostMapping("/chat")
     public Map<String, String> chat(@RequestBody SteppieGoalRequest request) {
+        request.validate();
         return Map.of("reply",
                 steppieAiService.chat(request.getGoal(), request.getMessages()));
     }

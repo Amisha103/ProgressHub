@@ -35,9 +35,12 @@ export default function useReminders() {
           const sentKey = `reminded-${task.id}-${today}`
           if (late < 0 || late > 10 * 60000 || localStorage.getItem(sentKey)) return
 
-          new Notification('ProgressHub reminder', {
-            body: `${task.title} at ${task.startTime.slice(0, 5)}`,
-          })
+          navigator.serviceWorker.ready.then((worker) =>
+            worker.showNotification('ProgressHub reminder', {
+              body: `${task.title} at ${task.startTime.slice(0, 5)}`,
+              icon: '/icon-192.png',
+            })
+          )
           localStorage.setItem(sentKey, '1')
         })
       } catch (error) {

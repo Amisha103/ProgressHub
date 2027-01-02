@@ -35,6 +35,7 @@ public class SteppieController {
             @RequestBody SteppieGoalRequest request,
             Authentication authentication
     ) {
+        request.validate();
         Roadmap roadmap = roadmapService.generateAndSaveRoadmap(
                 authentication.getName(),
                 request.getGoal(),

@@ -11,7 +11,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -41,4 +41,4 @@ gemini:
 
 logging:
   level:
-    org.springframework.security: DEBUG
+    org.springframework.security: INFO

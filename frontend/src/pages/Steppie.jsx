@@ -101,6 +101,8 @@ function Steppie() {
     }
   }
 
+  const [view, setView] = useState('chat')
+
   // Show a roadmap that finished generating, even if it did so while you were away
   const { lastRoadmap } = useSyncExternalStore(subscribe, getState)
 
@@ -111,6 +113,7 @@ function Steppie() {
       ...previous.filter((item) => item.id !== lastRoadmap.id),
     ])
     setSelectedRoadmap(lastRoadmap)
+    setView('roadmaps')
     update({ lastRoadmap: null })
   }, [lastRoadmap])
 
@@ -386,7 +389,12 @@ function Steppie() {
   const isScheduled = scheduledTasks.length > 0
 
   return (
-    <div className="steppie-page">
+    <div className="steppie-page" data-view={view}>
+      <div className="steppie-tabs">
+        <button type="button" onClick={() => setView(view === 'chat' ? 'roadmaps' : 'chat')}>
+          {view === 'chat' ? 'My roadmaps' : 'Back to chat'}
+        </button>
+      </div>
       <div className="steppie-header">
         <div className="steppie-heading-icon">
           <Sparkles size={25} />

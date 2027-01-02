@@ -1,0 +1,47 @@
+.loader { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 16px; color: var(--text-secondary); }
+.loader-ring { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: conic-gradient(var(--accent) var(--done), var(--border-color) 0); }
+.loader-ring span { display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; background: var(--bg-secondary); color: var(--text-primary); font-weight: 700; }
+.check-row { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.habit-form-field .check-row input { width: 20px; height: 20px; }
+.schedule-more { width: 100%; margin-bottom: 10px; }
+.schedule-more summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: 13px; }
+
+/* Steppie: a chat screen, with roadmaps one tap away */
+.steppie-tabs { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.steppie-tabs button { padding: 9px 16px; border: 2px solid var(--border-color); border-radius: 20px; background: var(--bg-secondary); color: var(--text-primary); font-weight: 700; cursor: pointer; }
+.steppie-page[data-view="chat"] .steppie-content { display: none; }
+.steppie-page[data-view="roadmaps"] .steppie-generator { display: none; }
+.steppie-page .steppie-header { display: none; }
+.steppie-page[data-view="chat"] .steppie-generator { padding: 0; border: none; background: none; box-shadow: none; }
+.steppie-page[data-view="chat"] .steppie-generator-content { max-width: 820px; width: 100%; margin: 0 auto; }
+.steppie-chat { display: flex; flex-direction: column; height: calc(100dvh - 210px); min-height: 380px; }
+.steppie-chat-messages { flex: 1; max-height: none; }
+
+@media (max-width: 760px) {
+  /* Bottom navigation instead of a side menu */
+  .sidebar { position: fixed !important; inset: auto 0 0 0 !important; width: 100% !important; height: 64px !important; min-height: 0 !important; transform: none !important; display: flex !important; flex-direction: row !important; padding: 4px !important; overflow-x: auto; z-index: 100 !important; }
+  .sidebar-brand, .sidebar-close, .sidebar-section-label, .sidebar-overlay, .app-header button[aria-label*="menu" i] { display: none !important; }
+  .sidebar-nav, .sidebar-bottom { display: flex !important; flex-direction: row !important; flex: 1; gap: 2px; margin: 0 !important; padding: 0 !important; border: none !important; }
+  .sidebar-link { flex: 1; flex-direction: column !important; justify-content: center; gap: 2px !important; min-width: 56px; padding: 4px !important; font-size: 10px !important; text-align: center; line-height: 1.1; }
+  .sidebar-link:hover { transform: none !important; }
+  .main-content { margin-left: 0 !important; width: 100% !important; padding-bottom: 76px; }
+
+  /* Less clutter */
+  .buddy-face, .buddy-xp { display: none !important; }
+  .buddy { bottom: 74px !important; }
+  .app-header { min-height: 0; padding: 10px 14px !important; }
+  .app-header p, .settings-page-header, .history-page-header p, .habits-schedules-header p { display: none; }
+  .steppie-upload-hint { font-size: 12px; }
+  .dashboard-welcome { padding: 12px 14px; }
+  .dashboard-welcome h2 { font-size: 17px; }
+  .dashboard-right { order: -1; }
+  .dashboard-right > :nth-child(2), .dashboard-card-header p, .progress-message, .progress-icon { display: none; }
+  .dashboard-right .dashboard-card { padding: 12px 14px; }
+  .progress-percentage { font-size: 24px !important; }
+
+  /* Forms fit the screen */
+  .auth-page, .auth-container, .auth-card { max-width: 100% !important; min-width: 0; box-sizing: border-box; }
+  .auth-card { padding: 20px !important; overflow: hidden; }
+  .habit-form-card { width: 100% !important; max-height: 90dvh; overflow-y: auto; padding: 18px !important; }
+  .habit-form-header p, .habit-schedule-hint { display: none; }
+}

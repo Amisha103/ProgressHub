@@ -1,4 +1,5 @@
 
+import Loader from '../components/common/Loader'
 import DailyThought from '../components/dashboard/DailyThought'
 import { useEffect, useState } from 'react'
 
@@ -289,7 +290,7 @@ const handleDeleteMissed = async (id) => {
 
       {loading ? (
         <div className="page-placeholder">
-          <p>Loading your dashboard...</p>
+          <Loader label="Loading your day" />
         </div>
       ) : (
         <div className="dashboard-grid">

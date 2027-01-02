@@ -1,4 +1,5 @@
 
+import Loader from '../components/common/Loader'
 import { useEffect, useState } from 'react'
 import { CalendarDays, CheckCircle2, Clock, LoaderCircle } from 'lucide-react'
 import dailyTaskService from '../services/dailyTaskService'
@@ -144,7 +145,7 @@ function History() {
       {loading ? (
         <div className="history-empty">
           <LoaderCircle size={28} className="history-loader" />
-          <p>Loading your history...</p>
+          <Loader label="Loading history" />
         </div>
       ) : error ? (
         <div className="history-empty">

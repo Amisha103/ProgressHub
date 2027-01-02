@@ -1,4 +1,5 @@
 
+import Loader from '../components/common/Loader'
 import shortTitle from '../utils/shortTitle'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -350,7 +351,7 @@ function Habits() {
 
           {loading ? (
             <div className="page-placeholder">
-              <p>Loading your habits...</p>
+              <Loader label="Loading habits" />
             </div>
           ) : habits.length > 0 ? (
             <div className="habits-grid">
@@ -411,7 +412,7 @@ function Habits() {
 
           {scheduleLoading ? (
             <div className="page-placeholder">
-              <p>Loading schedules...</p>
+              <Loader label="Loading schedules" />
             </div>
           ) : displayedTasks.length > 0 ? (
             <div className="schedule-list">

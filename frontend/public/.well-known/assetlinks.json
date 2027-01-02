@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.amisha.progresshub",
+        "sha256_cert_fingerprints": ["65:B8:8C:98:45:25:25:35:D2:CD:91:A4:09:27:FD:CD:80:47:29:D2:D0:E2:6F:A8:4A:FF:3A:86:45:21:A1:F4"]
+      }
+    }]
